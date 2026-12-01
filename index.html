@@ -266,7 +266,108 @@
     @media (max-width: 900px) { .search-container:hover .search-input, .search-container:focus-within .search-input { width: 140px; } }
     @media (max-width: 768px) { .hero { flex-direction: column-reverse; text-align: center; padding: 3rem 1.5rem; } .hero-text h1 { font-size: 2.4rem; } .nav-links { gap: 1rem; } .co-intern-banner { margin: 1.5rem 1rem; padding: 2rem 1.5rem; } }
 
-    /* ---------- MTAP 100 Crash Review CTA (Light Blue / Completed Theme) ---------- */
+    /* ---------- SPC Mock Board CTA (Urgent Red/Orange Theme) ---------- */
+    .spc-crash-cta {
+      position: relative; z-index: 2;
+      display: flex; justify-content: center;
+      padding: 2.5rem 1.5rem 1rem;
+    }
+    .spc-crash-inner {
+      position: relative;
+      width: 100%; max-width: 820px;
+      background: linear-gradient(135deg, #7a1d1d 0%, #c0392b 45%, #e67e22 100%);
+      border: 2px solid #f6c445;
+      border-radius: 24px;
+      padding: 2.25rem 2rem 2rem;
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(192,57,43,0.28), 0 0 0 1px rgba(246,196,69,0.2) inset;
+      overflow: hidden;
+    }
+    .spc-crash-inner::before {
+      content: "";
+      position: absolute; inset: -40% -10% auto auto;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(246,196,69,0.35), transparent 70%);
+      pointer-events: none;
+    }
+    .spc-urgent-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(246,196,69,0.55);
+      color: #f6c445;
+      padding: 0.4rem 0.95rem;
+      border-radius: 30px;
+      font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .spc-pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #f6c445;
+      box-shadow: 0 0 0 0 rgba(246,196,69,0.7);
+      animation: mtapPulse 1.6s infinite;
+    }
+    @keyframes mtapPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(246,196,69,0.7); }
+      70%  { box-shadow: 0 0 0 12px rgba(246,196,69,0); }
+      100% { box-shadow: 0 0 0 0 rgba(246,196,69,0); }
+    }
+    .spc-crash-inner h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.1rem; font-weight: 700;
+      line-height: 1.15;
+      margin: 0 0 0.4rem;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .spc-sub {
+      font-size: 1rem;
+      color: #ffe6b8;
+      margin-bottom: 1.1rem;
+      font-weight: 500;
+    }
+    .spc-countdown {
+      display: inline-block;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f6c445;
+      background: rgba(0,0,0,0.32);
+      border: 1px solid rgba(246,196,69,0.4);
+      padding: 0.5rem 1.2rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .spc-start-btn {
+      display: inline-block;
+      background: #f6c445;
+      color: #4a3403;
+      padding: 14px 36px;
+      border-radius: 40px;
+      font-weight: 800;
+      font-size: 1rem;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .spc-start-btn:hover {
+      transform: translateY(-3px);
+      background: #ffd75e;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.25);
+    }
+    @media (max-width: 640px) {
+      .spc-crash-inner { padding: 1.6rem 1.15rem 1.5rem; border-radius: 18px; }
+      .spc-crash-inner h2 { font-size: 1.5rem; }
+      .spc-sub { font-size: 0.85rem; }
+      .spc-countdown { font-size: 0.95rem; padding: 0.4rem 0.9rem; }
+      .spc-start-btn { padding: 12px 26px; font-size: 0.9rem; }
+    }
+
+    /* ---------- MTAP 100 Crash Review CTA (Darker Blue / Completed Theme) ---------- */
     .mtap-crash-cta {
       position: relative; z-index: 2;
       display: flex; justify-content: center;
@@ -275,27 +376,27 @@
     .mtap-crash-inner {
       position: relative;
       width: 100%; max-width: 820px;
-      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
-      border: 2px solid #7dd3fc;
+      background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #0ea5e9 100%);
+      border: 2px solid #0284c7;
       border-radius: 24px;
       padding: 2.25rem 2rem 2rem;
-      color: #0369a1;
+      color: #ffffff;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(3, 105, 161, 0.15), 0 0 0 1px rgba(125, 211, 252, 0.3) inset;
+      box-shadow: 0 20px 50px rgba(2, 132, 199, 0.2), 0 0 0 1px rgba(2, 132, 199, 0.3) inset;
       overflow: hidden;
     }
     .mtap-crash-inner::before {
       content: "";
       position: absolute; inset: -40% -10% auto auto;
       width: 260px; height: 260px;
-      background: radial-gradient(circle, rgba(125, 211, 252, 0.4), transparent 70%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent 70%);
       pointer-events: none;
     }
     .mtap-urgent-badge {
       display: inline-flex; align-items: center; gap: 0.5rem;
-      background: #ffffff;
-      border: 1px solid #7dd3fc;
-      color: #0284c7;
+      background: #082f49;
+      border: 1px solid #f6c445;
+      color: #f6c445;
       padding: 0.4rem 1.2rem;
       border-radius: 30px;
       font-size: 0.72rem; font-weight: 800;
@@ -307,12 +408,12 @@
       font-size: 2.1rem; font-weight: 700;
       line-height: 1.15;
       margin: 0 0 0.4rem;
-      color: #082f49;
-      text-shadow: none;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
     .mtap-sub {
       font-size: 1rem;
-      color: #0369a1;
+      color: #e0f2fe;
       margin-bottom: 1.5rem;
       font-weight: 500;
     }
@@ -388,7 +489,29 @@
     </div>
   </section>
 
-  <!-- Mock Board (Moved Above) -->
+  <!-- SPC Mock Board (Urgent / Active Theme) -->
+  <section class="spc-crash-cta" id="spc-mock-cta" style="display:none;">
+    <div class="spc-crash-inner">
+      <div class="spc-urgent-badge"><span class="spc-pulse-dot"></span>SPC 1st Semestral Mock Board · Dec 6</div>
+      <h2>SPC Mock Board Exam</h2>
+      <p class="spc-sub">AUBF · Clinical Chemistry · ISBB — Comprehensive Coverage</p>
+      <div class="spc-countdown" id="spc-countdown">Calculating…</div>
+      <br>
+      <a href="spcmockboard.html" class="spc-start-btn">Start Mock Board Now →</a>
+    </div>
+  </section>
+
+  <!-- MTAP 100 Crash Review (Moved Below Mockboard, Darker Blue Theme, Completed) -->
+  <section class="mtap-crash-cta" id="mtap-crash-cta" style="display:none;">
+    <div class="mtap-crash-inner">
+      <div class="mtap-urgent-badge">Assessment Completed · Crash Review</div>
+      <h2>MTAP 100 Crash Review</h2>
+      <p class="mtap-sub">AUBF · Clinical Chemistry · ISBB — 450 review items & full reviewers</p>
+      <a href="mtap-100.html" class="mtap-start-btn">Review Materials →</a>
+    </div>
+  </section>
+
+  <!-- Base Mock Board -->
   <section class="mockboard-cta" id="mockboard-cta" style="display:none;">
     <a href="mockboard.html" class="mockboard-btn">
       <div class="mb-eyebrow">MTLE Full Simulation</div>
@@ -396,16 +519,6 @@
       <div class="mb-sub">Six sections · PRC-standard timing · Official result of rating</div>
       <div class="mb-cta">Begin Mock Board →</div>
     </a>
-  </section>
-
-  <!-- MTAP 100 Crash Review (Moved Below Mockboard, Light Blue Theme, No Timer) -->
-  <section class="mtap-crash-cta" id="mtap-crash-cta" style="display:none;">
-    <div class="mtap-crash-inner">
-      <div class="mtap-urgent-badge">Assessment Completed · Crash Review</div>
-      <h2>MTAP 100 Crash Review</h2>
-      <p class="mtap-sub">AUBF · Clinical Chemistry · ISBB — 450 review items & full reviewers</p>
-      <a href="mtap-100.html" class="mtap-start-btn">Start Reviewing Now →</a>
-    </div>
   </section>
 
   <section class="prc-results" id="prc-results">
@@ -472,17 +585,56 @@
   </footer>
 
   <script>
-    // Combine the visibility toggle logic for both CTA sections
+    // Toggle visibility for all CTA sections
     (function () {
       const mtap = document.getElementById('mtap-crash-cta');
+      const spc = document.getElementById('spc-mock-cta');
       const mock = document.getElementById('mockboard-cta');
       
       function toggle(user) {
         if (mtap) mtap.style.display = user ? 'flex' : 'none';
+        if (spc) spc.style.display = user ? 'flex' : 'none';
         if (mock) mock.style.display = user ? 'block' : 'none';
       }
       window.addEventListener('medlab:ready', (e) => toggle(e.detail.user));
       window.addEventListener('medlab:authChanged', (e) => toggle(e.detail.user));
+    })();
+  </script>
+
+  <script>
+    // SPC Mock Board Countdown to Dec 6
+    (function () {
+      function updateSpcCountdown() {
+        const el = document.getElementById('spc-countdown');
+        if (!el) return;
+        
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const target = new Date(currentYear, 11, 6, 0, 0, 0); // Dec 6 (Month is 0-indexed)
+        
+        // If it's after Dec 6, next year's Dec 6? For now, just handle this year.
+        if (now.getMonth() === 11 && now.getDate() === 6) {
+          el.textContent = 'D-DAY — Good luck!';
+          return;
+        } else if (now.getMonth() === 11 && now.getDate() > 6) {
+          el.textContent = 'Exam Completed';
+          return;
+        }
+        
+        const diff = target - now;
+        if (diff < 0) {
+            el.textContent = 'D-DAY — Good luck!';
+            return;
+        }
+        
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        el.textContent = `${d}d ${h}h ${m}m until Dec 6`;
+      }
+      
+      updateSpcCountdown();
+      setInterval(updateSpcCountdown, 60000);
     })();
   </script>
 

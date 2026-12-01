@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>SPC 1st Semestral Mock Board · MLS Crash Course</title>
+<meta content="SPC 1st Semestral Mock Board Review — AUBF, Clinical Chemistry, ISBB." name="description"/>
+<link href="manifest.json" rel="manifest"/>
+<link href="assets/icons/icon-192.png" rel="icon" sizes="192x192" type="image/png"/>
+<link href="assets/icons/icon-192.png" rel="shortcut icon"/>
+<link href="assets/icons/icon-192.png" rel="apple-touch-icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&amp;family=Playfair+Display:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f5f7fa; color: #1e1e1e; line-height: 1.6; overflow-x: hidden; min-height: 100vh; transition: background 0.25s, color 0.25s; }
+    .diamond { position: fixed; width: 18px; height: 18px; background: #1e3b5a; transform: rotate(45deg); opacity: 0; pointer-events: none; z-index: 0; animation: sparkle 4s infinite; }
+    @keyframes sparkle { 0% { opacity: 0; transform: rotate(45deg) scale(0.6); } 20% { opacity: 0.2; } 50% { opacity: 0.5; transform: rotate(45deg) scale(1); } 80% { opacity: 0.2; } 100% { opacity: 0; transform: rotate(45deg) scale(0.6); } }
+    html[data-theme="dark"] .diamond { background: #8ab4d9; }
+
+    header { position: relative; z-index: 100; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(30,59,90,0.08); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; transition: background 0.25s, border-color 0.25s; }
+    .logo-wrapper { display: flex; align-items: center; gap: 0.5rem; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: #1e3b5a; letter-spacing: -0.5px; text-decoration: none; line-height: 1.1; }
+    .logo span.sub { font-size: 0.75rem; font-weight: 500; color: #5c7c9e; display: block; text-transform: uppercase; letter-spacing: 0.2em; margin-top: -0.2rem; }
+    .logo i { font-style: italic; }
+    .logo:hover { color: #162d45; }
+    .theme-toggle { font-size: 1.15rem; }
+    .nav-links { display: flex; align-items: center; gap: 1.75rem; }
+    .nav-links a { text-decoration: none; color: #1e3b5a; font-weight: 500; font-size: 0.95rem; position: relative; padding-bottom: 4px; transition: color 0.2s; }
+    .nav-links a::after { content: ""; position: absolute; bottom: 0; left: 0; width: 0%; height: 2px; background: #1e3b5a; transition: width 0.3s; }
+    .nav-links a:hover { color: #000; }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links .auth-btn { background: #1e3b5a; color: #fff; padding: 0.6rem 1.4rem; border-radius: 30px; font-weight: 600; font-size: 0.9rem; text-decoration: none; white-space: nowrap; display: inline-block; border: none; }
+    .nav-links .auth-btn:hover { background: #162d45; }
+    .nav-links .auth-btn::after { display: none; }
+    .icon-btn { position: relative; font-size: 1.3rem; cursor: pointer; background: none; border: none; text-decoration: none; color: #1e3b5a; line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0.3rem; transition: transform 0.2s ease, color 0.2s ease; }
+    .icon-btn::after { display: none; }
+    .icon-btn:hover { transform: scale(1.2) translateY(-1px); color: #000; }
+    #notif-bell { font-size: 1.25rem; }
+    .badge { position: absolute; top: 0; right: 0; background: #c0392b; color: white; font-size: 0.6rem; font-weight: 700; min-width: 16px; height: 16px; padding: 0 4px; display: flex; align-items: center; justify-content: center; border-radius: 8px; line-height: 1; }
+    .badge:empty { display: none; }
+    .notif-dropdown { display: none; position: absolute; top: 100%; right: 0; margin-top: 0.5rem; width: 320px; max-height: 400px; background: #fff; border: 1px solid rgba(30,59,90,0.12); border-radius: 16px; box-shadow: 0 15px 35px rgba(0,0,0,0.08); z-index: 200; overflow: hidden; flex-direction: column; }
+    .notif-dropdown.open { display: flex; }
+    .notif-header { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; border-bottom: 1px solid rgba(30,59,90,0.08); font-weight: 600; color: #1e3b5a; }
+    .notif-header button { background: none; border: none; color: #1e3b5a; font-weight: 500; cursor: pointer; font-size: 0.8rem; }
+    .notif-list { overflow-y: auto; flex: 1; padding: 0.5rem 0; }
+    .notif-item { padding: 0.7rem 1rem; border-bottom: 1px solid rgba(30,59,90,0.04); font-size: 0.9rem; color: #2c3e50; cursor: pointer; }
+    .notif-item:hover { background: #f8fafc; }
+    .notif-item.unread { font-weight: 600; }
+    .notif-item .notif-time { font-size: 0.75rem; color: #8b8b8b; display: block; margin-top: 0.2rem; }
+    .notif-footer { text-align: center; padding: 0.6rem; border-top: 1px solid rgba(30,59,90,0.08); }
+    .notif-footer a { color: #1e3b5a; font-weight: 600; text-decoration: none; font-size: 0.85rem; }
+    .auth-only { display: none; }
+    .search-container { position: relative; display: flex; align-items: center; }
+    .search-input { position: absolute; right: 100%; margin-right: 8px; width: 0; opacity: 0; padding: 0; border: 1px solid transparent; border-radius: 20px; background: transparent; font-family: 'Inter', sans-serif; font-size: 0.9rem; outline: none; color: #1e1e1e; pointer-events: none; transition: width 0.3s ease, opacity 0.3s ease, padding 0.3s ease, background 0.3s ease, border-color 0.3s ease; }
+    .search-container:hover .search-input, .search-container:focus-within .search-input { width: 220px; opacity: 1; padding: 6px 14px; border-color: rgba(30,59,90,0.15); background: #fafbfc; pointer-events: auto; }
+    .search-dropdown { display: none; position: absolute; top: 100%; right: 0; margin-top: 0.5rem; width: 300px; max-height: 340px; overflow-y: auto; background: #fff; border: 1px solid rgba(30,59,90,0.12); border-radius: 16px; box-shadow: 0 15px 35px rgba(0,0,0,0.08); padding: 0.5rem; z-index: 200; }
+    .search-dropdown.open { display: block; }
+    .search-result-item { display: block; padding: 10px 14px; border-radius: 10px; text-decoration: none; color: inherit; transition: background 0.15s; }
+    .search-result-item:hover { background: #f0f4f8; }
+    .search-result-item .title { font-weight: 600; color: #1e3b5a; font-size: 0.95rem; }
+    .search-result-item .meta { font-size: 0.8rem; color: #8b8b8b; }
+
+    main { position: relative; z-index: 2; transition: margin-right 0.25s ease; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 2.5rem 2rem 3rem; }
+
+    .mtap-hero { text-align: center; margin-bottom: 2rem; }
+    .mtap-hero .eyebrow { font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: #c0392b; font-weight: 800; margin-bottom: 0.65rem; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .mtap-hero .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c0392b; }
+    .mtap-hero h1 { font-family: 'Playfair Display', serif; font-size: 2.6rem; color: #1e3b5a; margin-bottom: 0.4rem; }
+    .mtap-hero .subtitle { color: #5c7c9e; font-style: italic; font-size: 1.05rem; margin-bottom: 0.75rem; }
+    .mtap-hero .desc { color: #2c3e50; font-size: 0.95rem; max-width: 620px; margin: 0 auto; }
+
+    .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .subject-card { background: #fff; border: 1px solid rgba(30,59,90,0.1); border-radius: 20px; padding: 2rem 1.5rem; text-align: center; cursor: pointer; transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; font-family: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+    .subject-card:hover { transform: translateY(-6px); box-shadow: 0 15px 35px rgba(30,59,90,0.1); border-color: #1e3b5a; }
+    .subject-icon { font-size: 2.8rem; line-height: 1; }
+    .subject-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: #1e3b5a; }
+    .subject-full { font-size: 0.85rem; color: #5c7c9e; }
+    .subject-badge { margin-top: 0.4rem; font-size: 0.78rem; font-weight: 700; color: #1e3b5a; background: #e8f0f8; padding: 4px 14px; border-radius: 20px; }
+    .subject-badge.in-progress { color: #92400e; background: #fef3c7; }
+    .subject-badge.complete { color: #155724; background: #d4edda; }
+
+    #view-quiz { display: none; }
+    .quiz-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .quiz-back-btn { padding: 8px 18px; background: #fff; border: 1px solid rgba(30,59,90,0.15); border-radius: 20px; color: #1e3b5a; font-size: 0.9rem; font-family: inherit; cursor: pointer; transition: background 0.2s; }
+    .quiz-back-btn:hover { background: #f0f4f8; }
+    .quiz-title { flex: 1; min-width: 180px; font-weight: 700; color: #1e3b5a; font-family: 'Playfair Display', serif; font-size: 1.15rem; }
+    .quiz-timer { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: #1e3b5a; font-variant-numeric: tabular-nums; padding: 5px 16px; background: #e8f0f8; border-radius: 30px; }
+    .quiz-timer.warning { background: #fdecea; color: #c0392b; animation: pulse 1s ease-in-out infinite; }
+    .quiz-score { font-size: 0.85rem; font-weight: 600; color: #5c7c9e; padding: 5px 12px; background: #f0f4f8; border-radius: 20px; font-variant-numeric: tabular-nums; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .quiz-progress-wrap { height: 10px; background: #e8eef4; border-radius: 999px; overflow: hidden; margin-bottom: 1.25rem; }
+    .quiz-progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, #1e3b5a, #2d4a6b); border-radius: 999px; transition: width 0.3s ease; }
+
+    .complete-banner { display: none; background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); border: 1px solid #27ae60; border-radius: 16px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .complete-banner.show { display: block; }
+    .complete-banner-inner { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .complete-icon { font-size: 2rem; line-height: 1; }
+    .complete-text { flex: 1; min-width: 180px; color: #155724; }
+    .complete-text strong { display: block; font-size: 1rem; margin-bottom: 0.1rem; }
+    .complete-text span { font-size: 0.88rem; }
+    .complete-actions { display: flex; gap: 0.5rem; }
+    .complete-actions button { padding: 8px 18px; border-radius: 30px; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; }
+    .complete-actions .primary { background: #1e3b5a; color: #fff; }
+    .complete-actions .secondary { background: transparent; color: #1e3b5a; border: 1.5px solid #1e3b5a; }
+
+    .quiz-card { background: #fff; border: 1px solid rgba(30,59,90,0.1); border-radius: 20px; padding: 2rem; max-width: 760px; margin: 0 auto 1.5rem; box-shadow: 0 10px 30px rgba(30,59,90,0.04); }
+    .quiz-q-num { display: inline-block; font-size: 0.78rem; font-weight: 700; color: #f6c445; background: #1e3b5a; padding: 4px 12px; border-radius: 20px; margin-bottom: 1rem; letter-spacing: 0.04em; }
+    .quiz-question { font-size: 1.18rem; font-weight: 500; color: #1e1e1e; margin-bottom: 1.5rem; line-height: 1.5; }
+
+    .quiz-choice { display: block; width: 100%; text-align: left; padding: 14px 18px; margin-bottom: 0.75rem; background: #fafbfc; border: 1.5px solid rgba(30,59,90,0.12); border-radius: 12px; font-family: inherit; font-size: 1rem; color: #1e1e1e; cursor: pointer; transition: background 0.15s, border-color 0.15s; position: relative; }
+    .quiz-choice:hover:not(:disabled) { background: #f0f4f8; border-color: #1e3b5a; }
+    .quiz-choice:disabled { cursor: default; }
+    .quiz-choice .choice-letter { display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; background: rgba(30,59,90,0.08); margin-right: 10px; font-weight: 700; font-size: 0.85rem; color: #1e3b5a; }
+    .quiz-choice.correct { background: #d4edda; border-color: #28a745; color: #155724; font-weight: 600; }
+    .quiz-choice.correct .choice-letter { background: #28a745; color: #fff; }
+    .quiz-choice.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+    .quiz-choice.wrong .choice-letter { background: #dc3545; color: #fff; }
+    .quiz-choice.chosen::after { content: "Your pick"; position: absolute; top: 8px; right: 10px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.65; }
+
+    .quiz-explanation { margin-top: 1rem; padding: 1rem 1.15rem; background: #f0f4f8; border-left: 4px solid #1e3b5a; border-radius: 8px; color: #2c3e50; font-size: 0.95rem; line-height: 1.55; display: none; }
+    .quiz-explanation.show { display: block; }
+    .quiz-explanation strong { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: #1e3b5a; margin-bottom: 0.25rem; }
+
+    .quiz-controls { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem; }
+    .quiz-controls button { padding: 11px 24px; border-radius: 30px; font-family: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+    .quiz-controls .secondary { background: #e8f0f8; color: #1e3b5a; }
+    .quiz-controls .secondary:hover:not(:disabled) { background: #d4e4f2; }
+    .quiz-controls .secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .quiz-controls .primary { background: #1e3b5a; color: #fff; }
+    .quiz-controls .primary:hover:not(:disabled) { background: #152b42; }
+    .quiz-controls .primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .nav-toggle-wrap { text-align: center; margin-bottom: 1.25rem; }
+    .nav-toggle-btn { padding: 8px 22px; border-radius: 30px; border: 1.5px solid #1e3b5a; background: transparent; color: #1e3b5a; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .nav-toggle-btn:hover { background: #1e3b5a; color: #fff; }
+    .nav-panel { display: none; background: #fff; border: 1px solid rgba(30,59,90,0.1); border-radius: 16px; padding: 1.25rem; max-width: 760px; margin: 0 auto 1.5rem; }
+    .nav-panel.open { display: block; }
+    .nav-legend { display: flex; gap: 1rem; margin-bottom: 0.9rem; flex-wrap: wrap; font-size: 0.75rem; color: #5c7c9e; }
+    .nav-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+    .nav-legend .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .nav-legend .dot.unanswered { background: #fff; border: 1.5px solid rgba(30,59,90,0.2); }
+    .nav-legend .dot.correct { background: #27ae60; }
+    .nav-legend .dot.wrong { background: #c0392b; }
+    .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 5px; max-height: 300px; overflow-y: auto; padding: 0.25rem; }
+    .nav-bubble { aspect-ratio: 1; border-radius: 8px; border: 1.5px solid rgba(30,59,90,0.15); background: #fff; color: #1e3b5a; font-family: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .nav-bubble:hover { transform: scale(1.08); }
+    .nav-bubble.correct { background: #27ae60; color: #fff; border-color: #27ae60; }
+    .nav-bubble.wrong { background: #c0392b; color: #fff; border-color: #c0392b; }
+    .nav-bubble.current { box-shadow: 0 0 0 3px rgba(30,59,90,0.25); }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,26,38,0.55); backdrop-filter: blur(4px); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-card { background: #fff; border-radius: 22px; padding: 2rem 1.75rem; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.25); }
+    .modal-icon { font-size: 2.6rem; margin-bottom: 0.5rem; line-height: 1; }
+    .modal-card h3 { font-family: 'Playfair Display', serif; font-size: 1.45rem; color: #1e3b5a; margin-bottom: 0.5rem; }
+    .modal-card p { font-size: 0.95rem; color: #5c7c9e; margin-bottom: 1.5rem; line-height: 1.55; }
+    .modal-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+    .modal-actions button { padding: 11px 26px; border-radius: 30px; font-family: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+    .modal-actions .primary { background: #1e3b5a; color: #fff; }
+    .modal-actions .primary:hover { background: #152b42; }
+    .modal-actions .secondary { background: transparent; color: #1e3b5a; border: 1.5px solid #1e3b5a; }
+    .modal-actions .secondary:hover { background: #1e3b5a; color: #fff; }
+
+    footer { text-align: center; padding: 2rem; color: #5c7c9e; font-size: 0.9rem; border-top: 1px solid rgba(30,59,90,0.08); }
+    footer a { color: #5c7c9e; text-decoration: none; margin: 0 10px; }
+
+    #scratch-toggle { display: none; position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 90; background: #1e3b5a; color: #fff; border: none; border-radius: 999px; padding: 0.85rem 1.3rem; font-weight: 700; font-family: inherit; font-size: 0.92rem; cursor: pointer; box-shadow: 0 8px 24px rgba(30,59,90,0.3); align-items: center; gap: 0.5rem; transition: transform 0.15s; }
+    #scratch-toggle.show { display: inline-flex; }
+    #scratch-toggle:hover { transform: translateY(-2px); }
+    body.scratch-open #scratch-toggle { display: none; }
+    #scratch-panel { position: fixed; top: 0; right: 0; width: 380px; max-width: 90vw; height: 100vh; background: #fff; border-left: 1px solid rgba(30,59,90,0.12); box-shadow: -12px 0 40px rgba(0,0,0,0.12); transform: translateX(100%); transition: transform 0.25s ease; z-index: 150; display: flex; flex-direction: column; }
+    body.scratch-open #scratch-panel { transform: translateX(0); }
+    .scratch-head { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.9rem; border-bottom: 1px solid rgba(30,59,90,0.08); }
+    .scratch-title { font-weight: 700; font-size: 0.92rem; color: #1e3b5a; }
+    .scratch-tools { display: flex; gap: 0.35rem; }
+    .sp-tool { width: 36px; height: 36px; border-radius: 9px; border: 1px solid rgba(30,59,90,0.15); background: #fafbfc; cursor: pointer; font-size: 1rem; display: grid; place-items: center; color: #1e3b5a; transition: background 0.15s, color 0.15s; }
+    .sp-tool.active { background: #1e3b5a; color: #fff; border-color: #1e3b5a; }
+    .sp-tool:hover { background: #e8f0f8; }
+    .sp-tool.active:hover { background: #152b42; }
+    #scratch-canvas { flex: 1; width: 100%; background: #fefefe; touch-action: none; cursor: crosshair; display: block; }
+    @media (min-width: 1100px) { body.scratch-open main { margin-right: 380px; } }
+
+    html[data-theme="dark"] body { background: #0f1a26; color: #e8eef5; }
+    html[data-theme="dark"] header { background: rgba(15,26,38,0.92); border-bottom-color: rgba(255,255,255,0.08); }
+    html[data-theme="dark"] .logo { color: #8ab4d9; }
+    html[data-theme="dark"] .logo span.sub { color: #6b8ba3; }
+    html[data-theme="dark"] .nav-links a { color: #b8c5d1; }
+    html[data-theme="dark"] .nav-links a:hover { color: #e8eef5; }
+    html[data-theme="dark"] .nav-links a::after { background: #8ab4d9; }
+    html[data-theme="dark"] .icon-btn { color: #b8c5d1; }
+    html[data-theme="dark"] .icon-btn:hover { color: #e8eef5; }
+    html[data-theme="dark"] .auth-btn { background: #2d4a6b; color: #fff; }
+    html[data-theme="dark"] .notif-dropdown { background: #1a2b3d; border-color: rgba(255,255,255,0.12); }
+    html[data-theme="dark"] .notif-header { color: #e8eef5; border-bottom-color: rgba(255,255,255,0.08); }
+    html[data-theme="dark"] .notif-header button { color: #8ab4d9; }
+    html[data-theme="dark"] .notif-item { color: #b8c5d1; border-bottom-color: rgba(255,255,255,0.05); }
+    html[data-theme="dark"] .notif-item:hover { background: #23374b; }
+    html[data-theme="dark"] .notif-footer { border-top-color: rgba(255,255,255,0.08); }
+    html[data-theme="dark"] .notif-footer a { color: #8ab4d9; }
+    html[data-theme="dark"] .search-input { color: #e8eef5; }
+    html[data-theme="dark"] .search-container:hover .search-input, html[data-theme="dark"] .search-container:focus-within .search-input { background: #162536; border-color: rgba(255,255,255,0.15); }
+    html[data-theme="dark"] .search-dropdown { background: #1a2b3d; border-color: rgba(255,255,255,0.12); }
+    html[data-theme="dark"] .search-result-item:hover { background: #23374b; }
+    html[data-theme="dark"] .search-result-item .title { color: #8ab4d9; }
+    html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3 { color: #8ab4d9; }
+    html[data-theme="dark"] .mtap-hero h1 { color: #8ab4d9; }
+    html[data-theme="dark"] .mtap-hero .subtitle, html[data-theme="dark"] .mtap-hero .desc { color: #b8c5d1; }
+    html[data-theme="dark"] .subject-card { background: #1a2b3d; border-color: rgba(255,255,255,0.1); }
+    html[data-theme="dark"] .subject-card:hover { box-shadow: 0 15px 35px rgba(0,0,0,0.4); border-color: #8ab4d9; }
+    html[data-theme="dark"] .subject-title { color: #8ab4d9; }
+    html[data-theme="dark"] .subject-full { color: #b8c5d1; }
+    html[data-theme="dark"] .subject-badge { background: #23374b; color: #8ab4d9; }
+    html[data-theme="dark"] .subject-badge.in-progress { background: #3a2a0e; color: #f6c445; }
+    html[data-theme="dark"] .subject-badge.complete { background: #1e4d2b; color: #a8e6b8; }
+    html[data-theme="dark"] .quiz-back-btn { background: #1a2b3d; border-color: rgba(255,255,255,0.15); color: #8ab4d9; }
+    html[data-theme="dark"] .quiz-back-btn:hover { background: #23374b; }
+    html[data-theme="dark"] .quiz-title { color: #8ab4d9; }
+    html[data-theme="dark"] .quiz-timer { background: #23374b; color: #8ab4d9; }
+    html[data-theme="dark"] .quiz-timer.warning { background: rgba(192,57,43,0.2); color: #f5b7bd; }
+    html[data-theme="dark"] .quiz-score { background: #23374b; color: #b8c5d1; }
+    html[data-theme="dark"] .quiz-progress-wrap { background: #162536; }
+    html[data-theme="dark"] .complete-banner { background: linear-gradient(135deg, #1e4d2b 0%, #173d22 100%); border-color: #27ae60; }
+    html[data-theme="dark"] .complete-text { color: #a8e6b8; }
+    html[data-theme="dark"] .complete-actions .primary { background: #8ab4d9; color: #0f1a26; }
+    html[data-theme="dark"] .complete-actions .secondary { border-color: #8ab4d9; color: #8ab4d9; }
+    html[data-theme="dark"] .quiz-card { background: #1a2b3d; border-color: rgba(255,255,255,0.1); }
+    html[data-theme="dark"] .quiz-question { color: #e8eef5; }
+    html[data-theme="dark"] .quiz-choice { background: #162536; border-color: rgba(255,255,255,0.12); color: #e8eef5; }
+    html[data-theme="dark"] .quiz-choice:hover:not(:disabled) { background: #23374b; border-color: #8ab4d9; }
+    html[data-theme="dark"] .quiz-choice .choice-letter { background: rgba(255,255,255,0.1); color: #b8c5d1; }
+    html[data-theme="dark"] .quiz-choice.correct { background: #1e4d2b; border-color: #27ae60; color: #a8e6b8; }
+    html[data-theme="dark"] .quiz-choice.correct .choice-letter { background: #27ae60; color: #fff; }
+    html[data-theme="dark"] .quiz-choice.wrong { background: #4d1e22; border-color: #c0392b; color: #f5b7bd; }
+    html[data-theme="dark"] .quiz-choice.wrong .choice-letter { background: #c0392b; color: #fff; }
+    html[data-theme="dark"] .quiz-explanation { background: #23374b; border-left-color: #8ab4d9; color: #b8c5d1; }
+    html[data-theme="dark"] .quiz-explanation strong { color: #8ab4d9; }
+    html[data-theme="dark"] .quiz-controls .secondary { background: #23374b; color: #8ab4d9; }
+    html[data-theme="dark"] .quiz-controls .secondary:hover:not(:disabled) { background: #2d4a6b; }
+    html[data-theme="dark"] .quiz-controls .primary { background: #2d4a6b; }
+    html[data-theme="dark"] .nav-toggle-btn { border-color: #8ab4d9; color: #8ab4d9; }
+    html[data-theme="dark"] .nav-toggle-btn:hover { background: #8ab4d9; color: #0f1a26; }
+    html[data-theme="dark"] .nav-panel { background: #1a2b3d; border-color: rgba(255,255,255,0.1); }
+    html[data-theme="dark"] .nav-legend { color: #b8c5d1; }
+    html[data-theme="dark"] .nav-bubble { background: #162536; border-color: rgba(255,255,255,0.15); color: #b8c5d1; }
+    html[data-theme="dark"] .nav-bubble.correct { background: #27ae60; color: #fff; border-color: #27ae60; }
+    html[data-theme="dark"] .nav-bubble.wrong { background: #c0392b; color: #fff; border-color: #c0392b; }
+    html[data-theme="dark"] .modal-card { background: #1a2b3d; }
+    html[data-theme="dark"] .modal-card h3 { color: #8ab4d9; }
+    html[data-theme="dark"] .modal-card p { color: #b8c5d1; }
+    html[data-theme="dark"] .modal-actions .primary { background: #8ab4d9; color: #0f1a26; }
+    html[data-theme="dark"] .modal-actions .secondary { border-color: #8ab4d9; color: #8ab4d9; }
+    html[data-theme="dark"] footer { color: #7a8fa3; border-top-color: rgba(255,255,255,0.08); }
+    html[data-theme="dark"] footer a { color: #7a8fa3; }
+    html[data-theme="dark"] #scratch-toggle { background: #2d4a6b; }
+    html[data-theme="dark"] #scratch-panel { background: #1a2b3d; border-left-color: rgba(255,255,255,0.1); }
+    html[data-theme="dark"] .scratch-head { border-bottom-color: rgba(255,255,255,0.08); }
+    html[data-theme="dark"] .scratch-title { color: #8ab4d9; }
+    html[data-theme="dark"] .sp-tool { background: #23374b; color: #b8c5d1; border-color: rgba(255,255,255,0.15); }
+    html[data-theme="dark"] .sp-tool.active { background: #8ab4d9; color: #0f1a26; border-color: #8ab4d9; }
+    html[data-theme="dark"] #scratch-canvas { background: #f5f7fa; }
+
+    @media (max-width: 900px) { .search-container:hover .search-input, .search-container:focus-within .search-input { width: 140px; } }
+    @media (max-width: 768px) {
+      .nav-links { gap: 1rem; }
+      .mtap-hero h1 { font-size: 2rem; }
+      .subject-grid { grid-template-columns: 1fr; }
+      .quiz-card { padding: 1.4rem; }
+      .quiz-question { font-size: 1.05rem; }
+      .quiz-choice { padding: 12px 14px; font-size: 0.95rem; }
+      .nav-grid { grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); }
+      .complete-actions { width: 100%; }
+    }
+
+    /* MTAP 100 subject selection: separate study guides from practice assessments. */
+    .selection-groups { max-width: 900px; margin: 2.1rem auto 0; }
+    .selection-section { margin: 0 0 2rem; }
+    .selection-section-title {
+      display: flex; align-items: center; gap: .6rem;
+      color: #1e3b5a; font-family: 'Playfair Display', serif;
+      font-size: 1.42rem; line-height: 1.25; margin: 0 0 .85rem;
+      padding: 0 0 .55rem; border-bottom: 1px solid rgba(30,59,90,.16);
+    }
+    .reviewer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+    .reviewer-card {
+      min-width: 0; min-height: 226px; padding: 1.35rem 1.1rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: .55rem; text-align: center; text-decoration: none;
+      color: #1e3b5a; background: #fff; border: 1px solid rgba(30,59,90,.1);
+      border-radius: 20px; font-family: inherit;
+    }
+    .reviewer-card-featured {
+      cursor: pointer;
+      border: 1px solid rgba(30,59,90,.1);
+      background: #fff;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .reviewer-card-featured:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(30,59,90,.12);
+      border-color: #1e3b5a;
+    }
+    .reviewer-card-featured:focus-visible {
+      outline: 2px solid #1e3b5a;
+      outline-offset: 3px;
+    }
+    .reviewer-card-icon { font-size: 2.55rem; line-height: 1; margin-bottom: .1rem; }
+    .reviewer-card-title { color: #1e3b5a; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.15rem; line-height: 1.25; }
+    .reviewer-card-description { color: #5c7c9e; font-size: .82rem; line-height: 1.4; }
+    .reviewer-card-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-top: .2rem; border-radius: 30px; padding: .28rem .8rem;
+      color: #fff; background: #1e3b5a; font-size: .74rem; font-weight: 700; line-height: 1.25;
+    }
+    .reviewer-card-locked { background: #fbfcfd; opacity: .5; cursor: not-allowed; }
+    .reviewer-card-locked .reviewer-card-title { color: #5c7c9e; }
+    .reviewer-card-badge.locked { color: #737373; background: #d9dce0; padding: .25rem .9rem; }
+    .practice-section { margin-top: 2.05rem; }
+    .subject-grid.practice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-top: 0; }
+    .subject-grid.practice-grid .subject-card { min-height: 194px; justify-content: center; }
+    html[data-theme="dark"] .selection-section-title { color: #8ab4d9; border-bottom-color: rgba(255,255,255,.13); }
+    html[data-theme="dark"] .reviewer-card { background: #1a2b3d; border-color: rgba(255,255,255,.1); color: #b8c5d1; }
+    html[data-theme="dark"] .reviewer-card-featured { background: #1a2b3d; border-color: rgba(255,255,255,.1); }
+    html[data-theme="dark"] .reviewer-card-featured:hover { border-color: #8ab4d9; }
+    html[data-theme="dark"] .reviewer-card-title { color: #8ab4d9; }
+    html[data-theme="dark"] .reviewer-card-description { color: #b8c5d1; }
+    html[data-theme="dark"] .reviewer-card-badge { background: #2d4a6b; color: #fff; }
+    html[data-theme="dark"] .reviewer-card-badge.locked { background: #394957; color: #aeb8c2; }
+    @media (max-width: 900px) {
+      .selection-groups { max-width: 720px; }
+      .reviewer-grid, .subject-grid.practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .selection-section-title { font-size: 1.2rem; }
+      .reviewer-grid, .subject-grid.practice-grid { grid-template-columns: 1fr; }
+      .reviewer-card { min-height: 190px; }
+    }
+
+  </style>
+</head>
+<body>
+<header>
+<div class="logo-wrapper">
+<a class="logo" href="index.html">MLS Crash Course <i>by RF</i><span class="sub">Medical Laboratory Science</span></a>
+<button class="icon-btn theme-toggle" id="theme-toggle" title="Toggle theme">🌙</button>
+</div>
+<nav class="nav-links">
+<div class="search-container" id="search-container">
+<input autocomplete="off" class="search-input" id="search-input" placeholder="Search courses..." type="text"/>
+<button class="icon-btn" id="search-btn" title="Search">🔍</button>
+<div class="search-dropdown" id="search-dropdown"><p style="color:#8b8b8b; text-align:center; padding:1rem;">Type to search…</p></div>
+</div>
+<a href="courses.html">Courses</a>
+<a href="anatomy.html">Anatomy</a>
+<a href="focus.html">Focus</a>
+<a href="daily.html">Daily</a>
+<a href="community.html">Community</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+<a class="auth-btn" href="signup.html" id="auth-button">Get Access</a>
+<span class="auth-only" id="notif-bell-container" style="position:relative;">
+<button class="icon-btn" id="notif-bell" title="Notifications">🔔<span class="badge" id="notif-badge"></span></button>
+<div class="notif-dropdown" id="notif-dropdown">
+<div class="notif-header">Notifications<button id="mark-all-read-btn">Mark all read</button></div>
+<div class="notif-list" id="notif-list"><div class="notif-item" style="color:#8b8b8b;text-align:center;">Loading…</div></div>
+<div class="notif-footer"><a href="notifications.html">View all</a></div>
+</div>
+</span>
+<span class="auth-only" id="msg-envelope-container">
+<a class="icon-btn" href="messages.html" title="Messages">✉️<span class="badge" id="msg-badge"></span></a>
+</span>
+</nav>
+</header>
+<main>
+<div class="container">
+<section id="view-select">
+<div class="mtap-hero">
+<div class="eyebrow">SPC Mock Board · 1st Semester</div>
+<h1>Choose a Subject</h1>
+<p class="subtitle">Built for the SPC 1st Semestral Mock Board</p>
+<p class="desc">Choose a study guide to review the concepts, or jump straight into the 150-item assessments. On iPad or tablet, tap the <strong>✏️ Scratch Pad</strong> button to work out notes with your pen.</p>
+</div>
+<div class="selection-groups">
+<section aria-labelledby="reviewers-heading" class="selection-section">
+<h2 class="selection-section-title" id="reviewers-heading"><span aria-hidden="true">📖</span> Reviewers</h2>
+<div class="reviewer-grid">
+<a aria-label="Open AUBF Comprehensive Reviewer" class="reviewer-card reviewer-card-featured" href="reviewer-aubf.html">
+<span aria-hidden="true" class="reviewer-card-icon">📘</span>
+<span class="reviewer-card-title">AUBF</span>
+<span class="reviewer-card-description">Analysis of Urine &amp; Other Body Fluids</span>
+<span class="reviewer-card-badge">Full Discussion &amp; Cram Tables</span>
+</a>
+<a aria-label="Open Clinical Chemistry Comprehensive Reviewer" class="reviewer-card reviewer-card-featured" href="reviewer-cc.html">
+<span aria-hidden="true" class="reviewer-card-icon">📗</span>
+<span class="reviewer-card-title">Clinical Chemistry</span>
+<span class="reviewer-card-description">Clinical Chemistry 1 and 2</span>
+<span class="reviewer-card-badge">Full Discussion &amp; Cram Tables</span>
+</a>
+<a aria-label="Open ISBB Comprehensive Reviewer" class="reviewer-card reviewer-card-featured" href="reviewer-isbb.html">
+<span aria-hidden="true" class="reviewer-card-icon">🩸</span>
+<span class="reviewer-card-title">ISBB</span>
+<span class="reviewer-card-description">Immunology, Serology, Blood Banking &amp; Transfusion Medicine</span>
+<span class="reviewer-card-badge">Full Discussion &amp; Cram Tables</span>
+</a>
+</div>
+</section>
+<section aria-labelledby="practice-heading" class="selection-section practice-section">
+<h2 class="selection-section-title" id="practice-heading"><span aria-hidden="true">📝</span> Practice Quizzes</h2>
+<div class="subject-grid practice-grid" id="subject-grid"></div>
+</section>
+</div>
+</section>
+<section id="view-quiz">
+<div class="quiz-top">
+<button class="quiz-back-btn" id="quiz-back">← Subjects</button>
+<div class="quiz-title" id="quiz-title"></div>
+<div class="quiz-score" id="quiz-score"></div>
+<div class="quiz-timer" id="quiz-timer">00:00</div>
+</div>
+<div class="complete-banner" id="complete-banner">
+<div class="complete-banner-inner">
+<span class="complete-icon">🎉</span>
+<div class="complete-text">
+<strong id="complete-title">All items answered!</strong>
+<span id="complete-score"></span>
+</div>
+<div class="complete-actions">
+<button class="primary" id="complete-retake">Retake</button>
+<button class="secondary" id="complete-subjects">Subjects</button>
+</div>
+</div>
+</div>
+<div class="quiz-progress-wrap"><div class="quiz-progress-fill" id="quiz-progress"></div></div>
+<div class="quiz-card" id="quiz-card">
+<span class="quiz-q-num" id="q-num">Question 1 of 150</span>
+<div class="quiz-question" id="q-text"></div>
+<div id="q-choices"></div>
+<div class="quiz-explanation" id="q-explanation">
+<strong>Why this is correct</strong>
+<span id="q-explanation-text"></span>
+</div>
+<div class="quiz-controls">
+<button class="secondary" id="prev-btn">← Previous</button>
+<button class="primary" id="next-btn">Next →</button>
+</div>
+</div>
+<div class="nav-toggle-wrap">
+<button class="nav-toggle-btn" id="nav-toggle">View Question Navigator</button>
+</div>
+<div class="nav-panel" id="nav-panel">
+<div class="nav-legend">
+<span><i class="dot unanswered"></i> Unanswered</span>
+<span><i class="dot correct"></i> Correct</span>
+<span><i class="dot wrong"></i> Wrong</span>
+</div>
+<div class="nav-grid" id="nav-grid"></div>
+</div>
+</section>
+</div>
+</main>
+<footer>
+<p>© 2026 MLS Crash Course by RF. All rights reserved.</p>
+<p><a href="index.html">Home</a> · <a href="courses.html">Courses</a> · <a href="community.html">Community</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
+</footer>
+<div class="modal-overlay" id="leave-modal" style="display:none;">
+<div class="modal-card">
+<div class="modal-icon">💾</div>
+<h3>Progress Saved</h3>
+<p>Your progress has been saved and the timer is stopped. You can resume this quiz anytime from the subject selection.</p>
+<div class="modal-actions">
+<button class="primary" id="modal-resume">Resume Quiz</button>
+<button class="secondary" id="modal-leave">Back to Subjects</button>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="resume-modal" style="display:none;">
+<div class="modal-card">
+<div class="modal-icon">🔄</div>
+<h3>Resume Previous Attempt?</h3>
+<p id="resume-modal-text">You have a saved attempt for this subject.</p>
+<div class="modal-actions">
+<button class="primary" id="resume-yes">Resume</button>
+<button class="secondary" id="resume-no">Start Fresh</button>
+</div>
+</div>
+</div>
+<button aria-label="Toggle scratch pad" id="scratch-toggle">✏️ Scratch Pad</button>
+<aside aria-hidden="true" id="scratch-panel">
+<div class="scratch-head">
+<span class="scratch-title">Scratch Pad</span>
+<div class="scratch-tools">
+<button class="sp-tool active" id="sp-pen" title="Pen">✏️</button>
+<button class="sp-tool" id="sp-eraser" title="Eraser">🧽</button>
+<button class="sp-tool" id="sp-clear" title="Clear">🗑️</button>
+<button class="sp-tool" id="sp-close" title="Close">✕</button>
+</div>
+</div>
+<canvas id="scratch-canvas"></canvas>
+</aside>
+<script>
+  const sb = window.supabaseClient;
+  const esc = window.escapeHtml || function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+      { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]
+    ));
+  };
+
+  const SUBJECTS = {
+    aubf: { icon: '🧪', name: 'AUBF', full: 'Analysis of Urine & Other Body Fluids', target: 150 },
+    cc:   { icon: '⚗️', name: 'Clinical Chemistry', full: 'Clinical Chemistry', target: 150 },
+    isbb: { icon: '🩸', name: 'ISBB', full: 'Immunoserology & Blood Banking', target: 150 }
+  };
+
+  const state = { subject: null, questions: [], answers: {}, current: 0 };
+  let timerBaseMs = 0;
+  let timerStartMs = null;
+  let timerId = null;
+
+  // Changed key to 'spcmock' so it separates from mtap-100
+  function storageKey(subject) { return 'spcmock:' + subject; }
+  function getSavedState(subject) {
+    try { const raw = localStorage.getItem(storageKey(subject)); return raw ? JSON.parse(raw) : null; }
+    catch { return null; }
+  }
+  function saveState() {
+    if (!state.subject) return;
+    const live = timerStartMs ? (Date.now() - timerStartMs) : 0;
+    const snap = { subject: state.subject, answers: state.answers, current: state.current, timerBaseMs: timerBaseMs + live, total: state.questions.length, savedAt: Date.now() };
+    try { localStorage.setItem(storageKey(state.subject), JSON.stringify(snap)); } catch {}
+  }
+  function clearSavedState(subject) { try { localStorage.removeItem(storageKey(subject)); } catch {} }
+
+  function showView(id) {
+    document.getElementById('view-select').style.display = id === 'view-select' ? 'block' : 'none';
+    document.getElementById('view-quiz').style.display = id === 'view-quiz' ? 'block' : 'none';
+  }
+
+  function renderSubjects() {
+    const grid = document.getElementById('subject-grid');
+    grid.innerHTML = '';
+    Object.entries(SUBJECTS).forEach(([key, s]) => {
+      const saved = getSavedState(key);
+      const answered = saved ? Object.keys(saved.answers || {}).length : 0;
+      const total = (saved && saved.total) || s.target;
+      const complete = answered > 0 && total && answered >= total;
+      let badgeClass = 'subject-badge';
+      let badgeText = `${s.target} items`;
+      if (complete) { badgeClass += ' complete'; badgeText = `✅ Completed · ${answered}/${total}`; }
+      else if (answered > 0) { badgeClass += ' in-progress'; badgeText = `▶ In progress · ${answered}/${total}`; }
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'subject-card';
+      card.innerHTML = `
+        <div class="subject-icon">${s.icon}</div>
+        <div class="subject-title">${esc(s.name)}</div>
+        <div class="subject-full">${esc(s.full)}</div>
+        <div class="${badgeClass}">${esc(badgeText)}</div>
+      `;
+      card.addEventListener('click', () => onSubjectClick(key));
+      grid.appendChild(card);
+    });
+  }
+
+  async function loadQuestions(subject) {
+    if (!sb) return [];
+    // Assuming we might use the same table or a different one. If same table, just load it.
+    const { data, error } = await sb
+      .from('mtap_questions')
+      .select('id, question, choices, correct_index, explanation')
+      .eq('subject', subject)
+      .order('id', { ascending: true });
+    if (error) { console.error('[spc] loadQuestions error:', error); return []; }
+
+    // Strict: exactly 4 choices → A/B/C/D
+    return (data || [])
+      .filter(q => Array.isArray(q.choices) && q.choices.length === 4)
+      .map(q => ({
+        id: q.id,
+        question: q.question,
+        choices: q.choices,
+        correct_index: q.correct_index,
+        explanation: q.explanation || ''
+      }));
+  }
+
+  function onSubjectClick(key) {
+    const saved = getSavedState(key);
+    const answered = saved ? Object.keys(saved.answers || {}).length : 0;
+    if (saved && answered > 0) openResumeModal(key, saved);
+    else beginSubject(key, null);
+  }
+
+  let pendingResumeKey = null;
+  let pendingResumeSaved = null;
+  function openResumeModal(key, saved) {
+    pendingResumeKey = key;
+    pendingResumeSaved = saved;
+    const answered = Object.keys(saved.answers || {}).length;
+    const total = saved.total || SUBJECTS[key].target;
+    const mins = Math.floor((saved.timerBaseMs || 0) / 60000);
+    document.getElementById('resume-modal-text').innerHTML =
+      `You have a saved attempt for <strong>${esc(SUBJECTS[key].name)}</strong>.<br>` +
+      `${answered} of ${total} answered · ${mins}m elapsed.`;
+    document.getElementById('resume-modal').style.display = 'flex';
+  }
+  function closeResumeModal() {
+    document.getElementById('resume-modal').style.display = 'none';
+    pendingResumeKey = null; pendingResumeSaved = null;
+  }
+
+  async function beginSubject(key, savedState) {
+    state.subject = key;
+    document.getElementById('quiz-title').textContent = `${SUBJECTS[key].name} — ${SUBJECTS[key].full}`;
+    showView('view-quiz');
+    document.getElementById('complete-banner').classList.remove('show');
+
+    document.getElementById('q-num').textContent = 'Loading…';
+    document.getElementById('q-text').textContent = '';
+    document.getElementById('q-choices').innerHTML = '';
+    document.getElementById('q-explanation').classList.remove('show');
+    document.getElementById('prev-btn').disabled = true;
+    document.getElementById('next-btn').disabled = true;
+
+    const qs = await loadQuestions(key);
+    state.questions = qs;
+
+    if (!qs.length) {
+      document.getElementById('q-num').textContent = '';
+      document.getElementById('q-text').textContent = 'No questions found for this subject.';
+      document.getElementById('q-choices').innerHTML =
+        `<p style="color:#5c7c9e;font-size:0.92rem;text-align:center;padding:1rem 0;">
+          Add items to the <code>mtap_questions</code> table for subject <strong>${esc(key)}</strong>.
+        </p>`;
+      return;
+    }
+
+    if (savedState) {
+      state.answers = savedState.answers || {};
+      state.current = Math.min(savedState.current || 0, qs.length - 1);
+      timerBaseMs = savedState.timerBaseMs || 0;
+    } else {
+      state.answers = {}; state.current = 0; timerBaseMs = 0;
+    }
+
+    saveState();
+    buildNav();
+    renderQuestion();
+    startTimer();
+    checkCompletion();
+    document.getElementById('nav-panel').classList.remove('open');
+    document.getElementById('nav-toggle').textContent = 'View Question Navigator';
+  }
+
+  function renderQuestion() {
+    const q = state.questions[state.current];
+    if (!q) return;
+    const total = state.questions.length;
+    const chosen = state.answers[state.current];
+
+    document.getElementById('q-num').textContent = `Question ${state.current + 1} of ${total}`;
+    document.getElementById('q-text').textContent = q.question;
+
+    const box = document.getElementById('q-choices');
+    box.innerHTML = '';
+    q.choices.forEach((text, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-choice';
+      const letter = String.fromCharCode(65 + i); // A, B, C, D
+      btn.innerHTML = `<span class="choice-letter">${letter}</span><span class="choice-text"></span>`;
+      btn.querySelector('.choice-text').textContent = text;
+
+      if (chosen !== undefined) {
+        btn.disabled = true;
+        if (i === q.correct_index) btn.classList.add('correct');
+        else btn.classList.add('wrong');
+        if (i === chosen) btn.classList.add('chosen');
+      } else {
+        btn.addEventListener('click', () => selectAnswer(i));
+      }
+      box.appendChild(btn);
+    });
+
+    const expl = document.getElementById('q-explanation');
+    const explText = document.getElementById('q-explanation-text');
+    if (chosen !== undefined && q.explanation) {
+      explText.textContent = q.explanation;
+      expl.classList.add('show');
+    } else {
+      explText.textContent = '';
+      expl.classList.remove('show');
+    }
+
+    document.getElementById('prev-btn').disabled = state.current === 0;
+    document.getElementById('next-btn').disabled = state.current === total - 1;
+
+    updateProgress(); updateNav(); updateScore();
+  }
+
+  function selectAnswer(i) {
+    if (state.answers[state.current] !== undefined) return;
+    state.answers[state.current] = i;
+    saveState();
+    renderQuestion();
+    checkCompletion();
+  }
+
+  function updateProgress() {
+    const total = state.questions.length || 1;
+    const answered = Object.keys(state.answers).length;
+    document.getElementById('quiz-progress').style.width = Math.round((answered / total) * 100) + '%';
+  }
+
+  function updateScore() {
+    const answered = Object.keys(state.answers).length;
+    const total = state.questions.length;
+    let correct = 0;
+    state.questions.forEach((q, i) => { if (state.answers[i] === q.correct_index) correct++; });
+    document.getElementById('quiz-score').textContent = `${answered}/${total} · ${correct} ✓`;
+  }
+
+  function buildNav() {
+    const grid = document.getElementById('nav-grid');
+    grid.innerHTML = '';
+    state.questions.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'nav-bubble';
+      b.textContent = i + 1;
+      b.addEventListener('click', () => { state.current = i; renderQuestion(); });
+      grid.appendChild(b);
+    });
+  }
+
+  function updateNav() {
+    document.querySelectorAll('#nav-grid .nav-bubble').forEach((b, i) => {
+      const a = state.answers[i];
+      const q = state.questions[i];
+      b.classList.toggle('correct', a !== undefined && a === q.correct_index);
+      b.classList.toggle('wrong', a !== undefined && a !== q.correct_index);
+      b.classList.toggle('current', i === state.current);
+    });
+  }
+
+  function elapsedSeconds() {
+    const live = timerStartMs ? (Date.now() - timerStartMs) : 0;
+    return Math.floor((timerBaseMs + live) / 1000);
+  }
+  function renderTimer() {
+    const s = elapsedSeconds();
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    const el = document.getElementById('quiz-timer');
+    el.textContent = `${m}:${sec}`;
+    el.classList.toggle('warning', s >= 3 * 60 * 60);
+  }
+  function startTimer() {
+    if (timerStartMs) return;
+    timerStartMs = Date.now();
+    timerId = setInterval(renderTimer, 500);
+    renderTimer();
+  }
+  function stopTimer() {
+    if (timerStartMs) { timerBaseMs += Date.now() - timerStartMs; timerStartMs = null; }
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    renderTimer();
+  }
+
+  function checkCompletion() {
+    const total = state.questions.length;
+    if (!total) return;
+    const answered = Object.keys(state.answers).length;
+    if (answered < total) {
+      document.getElementById('complete-banner').classList.remove('show');
+      return;
+    }
+    let correct = 0;
+    state.questions.forEach((q, i) => { if (state.answers[i] === q.correct_index) correct++; });
+    const pct = Math.round((correct / total) * 100);
+    document.getElementById('complete-title').textContent = `All ${total} items answered!`;
+    document.getElementById('complete-score').textContent = `Score: ${correct} / ${total} (${pct}%)`;
+    document.getElementById('complete-banner').classList.add('show');
+  }
+
+  function attemptLeave() {
+    const answered = Object.keys(state.answers).length;
+    if (!state.subject || answered === 0) { backToSubjects(); return; }
+    stopTimer();
+    saveState();
+    document.getElementById('leave-modal').style.display = 'flex';
+  }
+  function backToSubjects() {
+    stopTimer();
+    document.getElementById('leave-modal').style.display = 'none';
+    document.getElementById('resume-modal').style.display = 'none';
+    state.subject = null; state.questions = []; state.answers = {}; state.current = 0;
+    timerBaseMs = 0; timerStartMs = null;
+    renderSubjects();
+    showView('view-select');
+  }
+
+  /* ---------- SCRATCH PAD ---------- */
+  const canvas = document.getElementById('scratch-canvas');
+  const ctx = canvas.getContext('2d');
+  let dpr = window.devicePixelRatio || 1;
+  let drawing = false;
+  let currentTool = 'pen';
+  let strokeTool = 'pen';
+  let lastX = 0, lastY = 0;
+
+  function isTabletLike() {
+    const ua = navigator.userAgent;
+    if (/iPad/.test(ua)) return true;
+    if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+    if (/Tablet|PlayBook|Silk/i.test(ua)) return true;
+    if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return true;
+    if (navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches) return true;
+    return false;
+  }
+  function initScratchVisibility() {
+    const btn = document.getElementById('scratch-toggle');
+    const force = new URLSearchParams(location.search).get('scratch') === '1';
+    btn.classList.toggle('show', isTabletLike() || force);
+  }
+  function toggleScratch(force) {
+    const open = (typeof force === 'boolean') ? force : !document.body.classList.contains('scratch-open');
+    document.body.classList.toggle('scratch-open', open);
+    document.getElementById('scratch-panel').setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) setTimeout(resizeCanvas, 260);
+  }
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return;
+    const snapshot = (canvas.width && canvas.height) ? canvas.toDataURL() : null;
+    dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (snapshot) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+      img.src = snapshot;
+    }
+  }
+  function applyTool(tool) {
+    if (tool === 'eraser') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 26;
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = '#1f2937'; ctx.fillStyle = '#1f2937'; ctx.lineWidth = 2.6;
+    }
+  }
+  function clearScratch() {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+  function setTool(tool) {
+    currentTool = tool;
+    document.getElementById('sp-pen').classList.toggle('active', tool === 'pen');
+    document.getElementById('sp-eraser').classList.toggle('active', tool === 'eraser');
+  }
+  function canvasPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    drawing = true; canvas.setPointerCapture(e.pointerId);
+    strokeTool = (e.button === 5 || (e.buttons & 32)) ? 'eraser' : currentTool;
+    applyTool(strokeTool);
+    const p = canvasPos(e);
+    lastX = p.x; lastY = p.y;
+    ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = canvasPos(e);
+    ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y); ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev =>
+    canvas.addEventListener(ev, () => { drawing = false; })
+  );
+
+  function wireOnce() {
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      if (state.current > 0) { state.current--; renderQuestion(); }
+    });
+    document.getElementById('next-btn').addEventListener('click', () => {
+      if (state.current < state.questions.length - 1) { state.current++; renderQuestion(); }
+    });
+    document.getElementById('quiz-back').addEventListener('click', attemptLeave);
+
+    document.getElementById('nav-toggle').addEventListener('click', () => {
+      const panel = document.getElementById('nav-panel');
+      panel.classList.toggle('open');
+      document.getElementById('nav-toggle').textContent =
+        panel.classList.contains('open') ? 'Hide Question Navigator' : 'View Question Navigator';
+    });
+
+    document.getElementById('complete-retake').addEventListener('click', async () => {
+      if (!state.subject) return;
+      const key = state.subject;
+      clearSavedState(key);
+      await beginSubject(key, null);
+    });
+    document.getElementById('complete-subjects').addEventListener('click', () => {
+      stopTimer(); saveState(); backToSubjects();
+    });
+
+    document.getElementById('modal-resume').addEventListener('click', () => {
+      document.getElementById('leave-modal').style.display = 'none';
+      startTimer();
+    });
+    document.getElementById('modal-leave').addEventListener('click', () => { backToSubjects(); });
+
+    document.getElementById('resume-yes').addEventListener('click', async () => {
+      const key = pendingResumeKey; const saved = pendingResumeSaved;
+      closeResumeModal();
+      if (key) await beginSubject(key, saved);
+    });
+    document.getElementById('resume-no').addEventListener('click', async () => {
+      const key = pendingResumeKey;
+      closeResumeModal();
+      if (key) { clearSavedState(key); await beginSubject(key, null); }
+    });
+
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (state.subject) { stopTimer(); saveState(); }
+      });
+    });
+
+    document.getElementById('scratch-toggle').addEventListener('click', () => toggleScratch());
+    document.getElementById('sp-pen').addEventListener('click', () => setTool('pen'));
+    document.getElementById('sp-eraser').addEventListener('click', () => setTool('eraser'));
+    document.getElementById('sp-clear').addEventListener('click', clearScratch);
+    document.getElementById('sp-close').addEventListener('click', () => toggleScratch(false));
+
+    new ResizeObserver(resizeCanvas).observe(canvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 300));
+    setTimeout(resizeCanvas, 0);
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-quiz').style.display !== 'block') return;
+      if (document.getElementById('leave-modal').style.display === 'flex') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
+      if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (state.subject) { stopTimer(); saveState(); }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.subject) { stopTimer(); saveState(); }
+      else if (!document.hidden && state.subject && !timerStartMs) { startTimer(); }
+    });
+  }
+
+  renderSubjects();
+  initScratchVisibility();
+  wireOnce();
+  showView('view-select');
+</script>
+</body>
+</html>
