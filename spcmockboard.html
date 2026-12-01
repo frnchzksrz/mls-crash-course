@@ -85,6 +85,11 @@
     .subject-badge.in-progress { color: #92400e; background: #fef3c7; }
     .subject-badge.complete { color: #155724; background: #d4edda; }
 
+    /* Locked Cards Styling */
+    .locked-card { opacity: 0.6; filter: grayscale(1); cursor: not-allowed; }
+    .locked-card:hover { transform: none !important; box-shadow: none !important; border-color: rgba(30,59,90,.1) !important; }
+    .subject-badge.locked { color: #737373; background: #d9dce0; }
+
     #view-quiz { display: none; }
     .quiz-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
     .quiz-back-btn { padding: 8px 18px; background: #fff; border: 1px solid rgba(30,59,90,0.15); border-radius: 20px; color: #1e3b5a; font-size: 0.9rem; font-family: inherit; cursor: pointer; transition: background 0.2s; }
@@ -218,6 +223,7 @@
     html[data-theme="dark"] .subject-badge { background: #23374b; color: #8ab4d9; }
     html[data-theme="dark"] .subject-badge.in-progress { background: #3a2a0e; color: #f6c445; }
     html[data-theme="dark"] .subject-badge.complete { background: #1e4d2b; color: #a8e6b8; }
+    html[data-theme="dark"] .subject-badge.locked { background: #394957; color: #aeb8c2; }
     html[data-theme="dark"] .quiz-back-btn { background: #1a2b3d; border-color: rgba(255,255,255,0.15); color: #8ab4d9; }
     html[data-theme="dark"] .quiz-back-btn:hover { background: #23374b; }
     html[data-theme="dark"] .quiz-title { color: #8ab4d9; }
@@ -389,23 +395,23 @@
 <section aria-labelledby="reviewers-heading" class="selection-section">
 <h2 class="selection-section-title" id="reviewers-heading"><span aria-hidden="true">📖</span> Reviewers</h2>
 <div class="reviewer-grid">
-<a aria-label="Open AUBF Comprehensive Reviewer" class="reviewer-card reviewer-card-featured" href="reviewer-aubf.html">
-<span aria-hidden="true" class="reviewer-card-icon">📘</span>
-<span class="reviewer-card-title">AUBF</span>
+<a class="reviewer-card reviewer-card-featured locked-card" href="#" onclick="showLockedModal(event)">
+<span aria-hidden="true" class="reviewer-card-icon" style="filter: grayscale(1); opacity: 0.5;">📘</span>
+<span class="reviewer-card-title" style="color: #5c7c9e;">AUBF</span>
 <span class="reviewer-card-description">Analysis of Urine &amp; Other Body Fluids</span>
-<span class="reviewer-card-badge">Full Discussion &amp; Cram Tables</span>
+<span class="reviewer-card-badge locked">🔒 Coming Soon</span>
 </a>
-<a aria-label="Open Clinical Chemistry Comprehensive Reviewer" class="reviewer-card reviewer-card-featured" href="reviewer-cc.html">
-<span aria-hidden="true" class="reviewer-card-icon">📗</span>
-<span class="reviewer-card-title">Clinical Chemistry</span>
+<a class="reviewer-card reviewer-card-featured locked-card" href="#" onclick="showLockedModal(event)">
+<span aria-hidden="true" class="reviewer-card-icon" style="filter: grayscale(1); opacity: 0.5;">📗</span>
+<span class="reviewer-card-title" style="color: #5c7c9e;">Clinical Chemistry</span>
 <span class="reviewer-card-description">Clinical Chemistry 1 and 2</span>
-<span class="reviewer-card-badge">Full Discussion &amp; Cram Tables</span>
+<span class="reviewer-card-badge locked">🔒 Coming Soon</span>
 </a>
-<a aria-label="Open ISBB Comprehensive Reviewer" class="reviewer-card reviewer-card-featured" href="reviewer-isbb.html">
-<span aria-hidden="true" class="reviewer-card-icon">🩸</span>
-<span class="reviewer-card-title">ISBB</span>
+<a class="reviewer-card reviewer-card-featured locked-card" href="#" onclick="showLockedModal(event)">
+<span aria-hidden="true" class="reviewer-card-icon" style="filter: grayscale(1); opacity: 0.5;">🩸</span>
+<span class="reviewer-card-title" style="color: #5c7c9e;">ISBB</span>
 <span class="reviewer-card-description">Immunology, Serology, Blood Banking &amp; Transfusion Medicine</span>
-<span class="reviewer-card-badge">Full Discussion &amp; Cram Tables</span>
+<span class="reviewer-card-badge locked">🔒 Coming Soon</span>
 </a>
 </div>
 </section>
@@ -415,6 +421,8 @@
 </section>
 </div>
 </section>
+
+<!-- Hidden quiz view, just in case -->
 <section id="view-quiz">
 <div class="quiz-top">
 <button class="quiz-back-btn" id="quiz-back">← Subjects</button>
@@ -467,42 +475,26 @@
 <p>© 2026 MLS Crash Course by RF. All rights reserved.</p>
 <p><a href="index.html">Home</a> · <a href="courses.html">Courses</a> · <a href="community.html">Community</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
 </footer>
-<div class="modal-overlay" id="leave-modal" style="display:none;">
-<div class="modal-card">
-<div class="modal-icon">💾</div>
-<h3>Progress Saved</h3>
-<p>Your progress has been saved and the timer is stopped. You can resume this quiz anytime from the subject selection.</p>
-<div class="modal-actions">
-<button class="primary" id="modal-resume">Resume Quiz</button>
-<button class="secondary" id="modal-leave">Back to Subjects</button>
+
+<!-- Coming Soon Modal -->
+<div class="modal-overlay" id="locked-modal" style="display:none;">
+  <div class="modal-card">
+    <div class="modal-icon">🔒</div>
+    <h3>Materials Not Ready</h3>
+    <p>We sincerely apologize, but the reviewers and quizzes for the SPC Mock Board have not been uploaded yet. Please check back later!</p>
+    <div class="modal-actions">
+      <button class="primary" onclick="document.getElementById('locked-modal').style.display='none'">Okay, got it</button>
+    </div>
+  </div>
 </div>
-</div>
-</div>
-<div class="modal-overlay" id="resume-modal" style="display:none;">
-<div class="modal-card">
-<div class="modal-icon">🔄</div>
-<h3>Resume Previous Attempt?</h3>
-<p id="resume-modal-text">You have a saved attempt for this subject.</p>
-<div class="modal-actions">
-<button class="primary" id="resume-yes">Resume</button>
-<button class="secondary" id="resume-no">Start Fresh</button>
-</div>
-</div>
-</div>
-<button aria-label="Toggle scratch pad" id="scratch-toggle">✏️ Scratch Pad</button>
-<aside aria-hidden="true" id="scratch-panel">
-<div class="scratch-head">
-<span class="scratch-title">Scratch Pad</span>
-<div class="scratch-tools">
-<button class="sp-tool active" id="sp-pen" title="Pen">✏️</button>
-<button class="sp-tool" id="sp-eraser" title="Eraser">🧽</button>
-<button class="sp-tool" id="sp-clear" title="Clear">🗑️</button>
-<button class="sp-tool" id="sp-close" title="Close">✕</button>
-</div>
-</div>
-<canvas id="scratch-canvas"></canvas>
-</aside>
+
 <script>
+  // Show the locked popup
+  function showLockedModal(e) {
+    if (e) e.preventDefault();
+    document.getElementById('locked-modal').style.display = 'flex';
+  }
+
   const sb = window.supabaseClient;
   const esc = window.escapeHtml || function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
@@ -516,463 +508,38 @@
     isbb: { icon: '🩸', name: 'ISBB', full: 'Immunoserology & Blood Banking', target: 150 }
   };
 
-  const state = { subject: null, questions: [], answers: {}, current: 0 };
-  let timerBaseMs = 0;
-  let timerStartMs = null;
-  let timerId = null;
-
-  // Changed key to 'spcmock' so it separates from mtap-100
-  function storageKey(subject) { return 'spcmock:' + subject; }
-  function getSavedState(subject) {
-    try { const raw = localStorage.getItem(storageKey(subject)); return raw ? JSON.parse(raw) : null; }
-    catch { return null; }
-  }
-  function saveState() {
-    if (!state.subject) return;
-    const live = timerStartMs ? (Date.now() - timerStartMs) : 0;
-    const snap = { subject: state.subject, answers: state.answers, current: state.current, timerBaseMs: timerBaseMs + live, total: state.questions.length, savedAt: Date.now() };
-    try { localStorage.setItem(storageKey(state.subject), JSON.stringify(snap)); } catch {}
-  }
-  function clearSavedState(subject) { try { localStorage.removeItem(storageKey(subject)); } catch {} }
-
-  function showView(id) {
-    document.getElementById('view-select').style.display = id === 'view-select' ? 'block' : 'none';
-    document.getElementById('view-quiz').style.display = id === 'view-quiz' ? 'block' : 'none';
-  }
-
+  // We will lock the quiz cards in the render function
   function renderSubjects() {
     const grid = document.getElementById('subject-grid');
     grid.innerHTML = '';
     Object.entries(SUBJECTS).forEach(([key, s]) => {
-      const saved = getSavedState(key);
-      const answered = saved ? Object.keys(saved.answers || {}).length : 0;
-      const total = (saved && saved.total) || s.target;
-      const complete = answered > 0 && total && answered >= total;
-      let badgeClass = 'subject-badge';
-      let badgeText = `${s.target} items`;
-      if (complete) { badgeClass += ' complete'; badgeText = `✅ Completed · ${answered}/${total}`; }
-      else if (answered > 0) { badgeClass += ' in-progress'; badgeText = `▶ In progress · ${answered}/${total}`; }
-
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'subject-card';
+      const card = document.createElement('div');
+      card.className = 'subject-card locked-card';
       card.innerHTML = `
-        <div class="subject-icon">${s.icon}</div>
-        <div class="subject-title">${esc(s.name)}</div>
+        <div class="subject-icon" style="filter: grayscale(1); opacity: 0.5;">🔒</div>
+        <div class="subject-title" style="color: #5c7c9e;">${esc(s.name)}</div>
         <div class="subject-full">${esc(s.full)}</div>
-        <div class="${badgeClass}">${esc(badgeText)}</div>
+        <div class="subject-badge locked">🔒 Coming Soon</div>
       `;
-      card.addEventListener('click', () => onSubjectClick(key));
+      card.addEventListener('click', showLockedModal);
       grid.appendChild(card);
     });
   }
 
-  async function loadQuestions(subject) {
-    if (!sb) return [];
-    // Assuming we might use the same table or a different one. If same table, just load it.
-    const { data, error } = await sb
-      .from('mtap_questions')
-      .select('id, question, choices, correct_index, explanation')
-      .eq('subject', subject)
-      .order('id', { ascending: true });
-    if (error) { console.error('[spc] loadQuestions error:', error); return []; }
-
-    // Strict: exactly 4 choices → A/B/C/D
-    return (data || [])
-      .filter(q => Array.isArray(q.choices) && q.choices.length === 4)
-      .map(q => ({
-        id: q.id,
-        question: q.question,
-        choices: q.choices,
-        correct_index: q.correct_index,
-        explanation: q.explanation || ''
-      }));
-  }
-
-  function onSubjectClick(key) {
-    const saved = getSavedState(key);
-    const answered = saved ? Object.keys(saved.answers || {}).length : 0;
-    if (saved && answered > 0) openResumeModal(key, saved);
-    else beginSubject(key, null);
-  }
-
-  let pendingResumeKey = null;
-  let pendingResumeSaved = null;
-  function openResumeModal(key, saved) {
-    pendingResumeKey = key;
-    pendingResumeSaved = saved;
-    const answered = Object.keys(saved.answers || {}).length;
-    const total = saved.total || SUBJECTS[key].target;
-    const mins = Math.floor((saved.timerBaseMs || 0) / 60000);
-    document.getElementById('resume-modal-text').innerHTML =
-      `You have a saved attempt for <strong>${esc(SUBJECTS[key].name)}</strong>.<br>` +
-      `${answered} of ${total} answered · ${mins}m elapsed.`;
-    document.getElementById('resume-modal').style.display = 'flex';
-  }
-  function closeResumeModal() {
-    document.getElementById('resume-modal').style.display = 'none';
-    pendingResumeKey = null; pendingResumeSaved = null;
-  }
-
-  async function beginSubject(key, savedState) {
-    state.subject = key;
-    document.getElementById('quiz-title').textContent = `${SUBJECTS[key].name} — ${SUBJECTS[key].full}`;
-    showView('view-quiz');
-    document.getElementById('complete-banner').classList.remove('show');
-
-    document.getElementById('q-num').textContent = 'Loading…';
-    document.getElementById('q-text').textContent = '';
-    document.getElementById('q-choices').innerHTML = '';
-    document.getElementById('q-explanation').classList.remove('show');
-    document.getElementById('prev-btn').disabled = true;
-    document.getElementById('next-btn').disabled = true;
-
-    const qs = await loadQuestions(key);
-    state.questions = qs;
-
-    if (!qs.length) {
-      document.getElementById('q-num').textContent = '';
-      document.getElementById('q-text').textContent = 'No questions found for this subject.';
-      document.getElementById('q-choices').innerHTML =
-        `<p style="color:#5c7c9e;font-size:0.92rem;text-align:center;padding:1rem 0;">
-          Add items to the <code>mtap_questions</code> table for subject <strong>${esc(key)}</strong>.
-        </p>`;
-      return;
-    }
-
-    if (savedState) {
-      state.answers = savedState.answers || {};
-      state.current = Math.min(savedState.current || 0, qs.length - 1);
-      timerBaseMs = savedState.timerBaseMs || 0;
-    } else {
-      state.answers = {}; state.current = 0; timerBaseMs = 0;
-    }
-
-    saveState();
-    buildNav();
-    renderQuestion();
-    startTimer();
-    checkCompletion();
-    document.getElementById('nav-panel').classList.remove('open');
-    document.getElementById('nav-toggle').textContent = 'View Question Navigator';
-  }
-
-  function renderQuestion() {
-    const q = state.questions[state.current];
-    if (!q) return;
-    const total = state.questions.length;
-    const chosen = state.answers[state.current];
-
-    document.getElementById('q-num').textContent = `Question ${state.current + 1} of ${total}`;
-    document.getElementById('q-text').textContent = q.question;
-
-    const box = document.getElementById('q-choices');
-    box.innerHTML = '';
-    q.choices.forEach((text, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'quiz-choice';
-      const letter = String.fromCharCode(65 + i); // A, B, C, D
-      btn.innerHTML = `<span class="choice-letter">${letter}</span><span class="choice-text"></span>`;
-      btn.querySelector('.choice-text').textContent = text;
-
-      if (chosen !== undefined) {
-        btn.disabled = true;
-        if (i === q.correct_index) btn.classList.add('correct');
-        else btn.classList.add('wrong');
-        if (i === chosen) btn.classList.add('chosen');
-      } else {
-        btn.addEventListener('click', () => selectAnswer(i));
-      }
-      box.appendChild(btn);
-    });
-
-    const expl = document.getElementById('q-explanation');
-    const explText = document.getElementById('q-explanation-text');
-    if (chosen !== undefined && q.explanation) {
-      explText.textContent = q.explanation;
-      expl.classList.add('show');
-    } else {
-      explText.textContent = '';
-      expl.classList.remove('show');
-    }
-
-    document.getElementById('prev-btn').disabled = state.current === 0;
-    document.getElementById('next-btn').disabled = state.current === total - 1;
-
-    updateProgress(); updateNav(); updateScore();
-  }
-
-  function selectAnswer(i) {
-    if (state.answers[state.current] !== undefined) return;
-    state.answers[state.current] = i;
-    saveState();
-    renderQuestion();
-    checkCompletion();
-  }
-
-  function updateProgress() {
-    const total = state.questions.length || 1;
-    const answered = Object.keys(state.answers).length;
-    document.getElementById('quiz-progress').style.width = Math.round((answered / total) * 100) + '%';
-  }
-
-  function updateScore() {
-    const answered = Object.keys(state.answers).length;
-    const total = state.questions.length;
-    let correct = 0;
-    state.questions.forEach((q, i) => { if (state.answers[i] === q.correct_index) correct++; });
-    document.getElementById('quiz-score').textContent = `${answered}/${total} · ${correct} ✓`;
-  }
-
-  function buildNav() {
-    const grid = document.getElementById('nav-grid');
-    grid.innerHTML = '';
-    state.questions.forEach((_, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'nav-bubble';
-      b.textContent = i + 1;
-      b.addEventListener('click', () => { state.current = i; renderQuestion(); });
-      grid.appendChild(b);
-    });
-  }
-
-  function updateNav() {
-    document.querySelectorAll('#nav-grid .nav-bubble').forEach((b, i) => {
-      const a = state.answers[i];
-      const q = state.questions[i];
-      b.classList.toggle('correct', a !== undefined && a === q.correct_index);
-      b.classList.toggle('wrong', a !== undefined && a !== q.correct_index);
-      b.classList.toggle('current', i === state.current);
-    });
-  }
-
-  function elapsedSeconds() {
-    const live = timerStartMs ? (Date.now() - timerStartMs) : 0;
-    return Math.floor((timerBaseMs + live) / 1000);
-  }
-  function renderTimer() {
-    const s = elapsedSeconds();
-    const m = String(Math.floor(s / 60)).padStart(2, '0');
-    const sec = String(s % 60).padStart(2, '0');
-    const el = document.getElementById('quiz-timer');
-    el.textContent = `${m}:${sec}`;
-    el.classList.toggle('warning', s >= 3 * 60 * 60);
-  }
-  function startTimer() {
-    if (timerStartMs) return;
-    timerStartMs = Date.now();
-    timerId = setInterval(renderTimer, 500);
-    renderTimer();
-  }
-  function stopTimer() {
-    if (timerStartMs) { timerBaseMs += Date.now() - timerStartMs; timerStartMs = null; }
-    if (timerId) { clearInterval(timerId); timerId = null; }
-    renderTimer();
-  }
-
-  function checkCompletion() {
-    const total = state.questions.length;
-    if (!total) return;
-    const answered = Object.keys(state.answers).length;
-    if (answered < total) {
-      document.getElementById('complete-banner').classList.remove('show');
-      return;
-    }
-    let correct = 0;
-    state.questions.forEach((q, i) => { if (state.answers[i] === q.correct_index) correct++; });
-    const pct = Math.round((correct / total) * 100);
-    document.getElementById('complete-title').textContent = `All ${total} items answered!`;
-    document.getElementById('complete-score').textContent = `Score: ${correct} / ${total} (${pct}%)`;
-    document.getElementById('complete-banner').classList.add('show');
-  }
-
-  function attemptLeave() {
-    const answered = Object.keys(state.answers).length;
-    if (!state.subject || answered === 0) { backToSubjects(); return; }
-    stopTimer();
-    saveState();
-    document.getElementById('leave-modal').style.display = 'flex';
-  }
-  function backToSubjects() {
-    stopTimer();
-    document.getElementById('leave-modal').style.display = 'none';
-    document.getElementById('resume-modal').style.display = 'none';
-    state.subject = null; state.questions = []; state.answers = {}; state.current = 0;
-    timerBaseMs = 0; timerStartMs = null;
-    renderSubjects();
-    showView('view-select');
-  }
-
-  /* ---------- SCRATCH PAD ---------- */
-  const canvas = document.getElementById('scratch-canvas');
-  const ctx = canvas.getContext('2d');
-  let dpr = window.devicePixelRatio || 1;
-  let drawing = false;
-  let currentTool = 'pen';
-  let strokeTool = 'pen';
-  let lastX = 0, lastY = 0;
-
-  function isTabletLike() {
-    const ua = navigator.userAgent;
-    if (/iPad/.test(ua)) return true;
-    if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
-    if (/Tablet|PlayBook|Silk/i.test(ua)) return true;
-    if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return true;
-    if (navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches) return true;
-    return false;
-  }
-  function initScratchVisibility() {
-    const btn = document.getElementById('scratch-toggle');
-    const force = new URLSearchParams(location.search).get('scratch') === '1';
-    btn.classList.toggle('show', isTabletLike() || force);
-  }
-  function toggleScratch(force) {
-    const open = (typeof force === 'boolean') ? force : !document.body.classList.contains('scratch-open');
-    document.body.classList.toggle('scratch-open', open);
-    document.getElementById('scratch-panel').setAttribute('aria-hidden', open ? 'false' : 'true');
-    if (open) setTimeout(resizeCanvas, 260);
-  }
-  function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2) return;
-    const snapshot = (canvas.width && canvas.height) ? canvas.toDataURL() : null;
-    dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    if (snapshot) {
-      const img = new Image();
-      img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
-      img.src = snapshot;
-    }
-  }
-  function applyTool(tool) {
-    if (tool === 'eraser') {
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 26;
-    } else {
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = '#1f2937'; ctx.fillStyle = '#1f2937'; ctx.lineWidth = 2.6;
-    }
-  }
-  function clearScratch() {
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.restore();
-  }
-  function setTool(tool) {
-    currentTool = tool;
-    document.getElementById('sp-pen').classList.toggle('active', tool === 'pen');
-    document.getElementById('sp-eraser').classList.toggle('active', tool === 'eraser');
-  }
-  function canvasPos(e) {
-    const r = canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  }
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.preventDefault();
-    drawing = true; canvas.setPointerCapture(e.pointerId);
-    strokeTool = (e.button === 5 || (e.buttons & 32)) ? 'eraser' : currentTool;
-    applyTool(strokeTool);
-    const p = canvasPos(e);
-    lastX = p.x; lastY = p.y;
-    ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!drawing) return;
-    e.preventDefault();
-    const p = canvasPos(e);
-    ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y); ctx.stroke();
-    lastX = p.x; lastY = p.y;
-  });
-  ['pointerup','pointercancel','pointerleave'].forEach(ev =>
-    canvas.addEventListener(ev, () => { drawing = false; })
-  );
-
-  function wireOnce() {
-    document.getElementById('prev-btn').addEventListener('click', () => {
-      if (state.current > 0) { state.current--; renderQuestion(); }
-    });
-    document.getElementById('next-btn').addEventListener('click', () => {
-      if (state.current < state.questions.length - 1) { state.current++; renderQuestion(); }
-    });
-    document.getElementById('quiz-back').addEventListener('click', attemptLeave);
-
-    document.getElementById('nav-toggle').addEventListener('click', () => {
-      const panel = document.getElementById('nav-panel');
-      panel.classList.toggle('open');
-      document.getElementById('nav-toggle').textContent =
-        panel.classList.contains('open') ? 'Hide Question Navigator' : 'View Question Navigator';
-    });
-
-    document.getElementById('complete-retake').addEventListener('click', async () => {
-      if (!state.subject) return;
-      const key = state.subject;
-      clearSavedState(key);
-      await beginSubject(key, null);
-    });
-    document.getElementById('complete-subjects').addEventListener('click', () => {
-      stopTimer(); saveState(); backToSubjects();
-    });
-
-    document.getElementById('modal-resume').addEventListener('click', () => {
-      document.getElementById('leave-modal').style.display = 'none';
-      startTimer();
-    });
-    document.getElementById('modal-leave').addEventListener('click', () => { backToSubjects(); });
-
-    document.getElementById('resume-yes').addEventListener('click', async () => {
-      const key = pendingResumeKey; const saved = pendingResumeSaved;
-      closeResumeModal();
-      if (key) await beginSubject(key, saved);
-    });
-    document.getElementById('resume-no').addEventListener('click', async () => {
-      const key = pendingResumeKey;
-      closeResumeModal();
-      if (key) { clearSavedState(key); await beginSubject(key, null); }
-    });
-
-    document.querySelectorAll('.nav-links a').forEach(a => {
-      a.addEventListener('click', () => {
-        if (state.subject) { stopTimer(); saveState(); }
-      });
-    });
-
-    document.getElementById('scratch-toggle').addEventListener('click', () => toggleScratch());
-    document.getElementById('sp-pen').addEventListener('click', () => setTool('pen'));
-    document.getElementById('sp-eraser').addEventListener('click', () => setTool('eraser'));
-    document.getElementById('sp-clear').addEventListener('click', clearScratch);
-    document.getElementById('sp-close').addEventListener('click', () => toggleScratch(false));
-
-    new ResizeObserver(resizeCanvas).observe(canvas);
-    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 300));
-    setTimeout(resizeCanvas, 0);
-
-    document.addEventListener('keydown', (e) => {
-      if (document.getElementById('view-quiz').style.display !== 'block') return;
-      if (document.getElementById('leave-modal').style.display === 'flex') return;
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
-      if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
-    });
-
-    window.addEventListener('pagehide', () => {
-      if (state.subject) { stopTimer(); saveState(); }
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && state.subject) { stopTimer(); saveState(); }
-      else if (!document.hidden && state.subject && !timerStartMs) { startTimer(); }
-    });
-  }
-
+  // Initialize page
   renderSubjects();
-  initScratchVisibility();
-  wireOnce();
-  showView('view-select');
+
+  // Theme toggle logic
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('mls-theme', 'light');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('mls-theme', 'dark');
+    }
+  });
 </script>
 </body>
 </html>

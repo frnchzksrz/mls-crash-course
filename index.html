@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MLS Crash Course – Study na parekoy MTAP na</title>
+  <title>MLS Crash Course – Study na parekoy mockboards na</title>
   <meta name="description" content="Master the medical laboratory sciences with structured courses built by your co‑intern.">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
@@ -493,11 +493,11 @@
   <section class="spc-crash-cta" id="spc-mock-cta" style="display:none;">
     <div class="spc-crash-inner">
       <div class="spc-urgent-badge"><span class="spc-pulse-dot"></span>SPC 1st Semestral Mock Board · Dec 6</div>
-      <h2>SPC Mock Board Exam</h2>
+      <h2>SPC Mock Board Review</h2>
       <p class="spc-sub">AUBF · Clinical Chemistry · ISBB — Comprehensive Coverage</p>
       <div class="spc-countdown" id="spc-countdown">Calculating…</div>
       <br>
-      <a href="spcmockboard.html" class="spc-start-btn">Start Mock Board Now →</a>
+      <a href="spcmockboard.html" class="spc-start-btn">Start reviewing now →</a>
     </div>
   </section>
 
@@ -612,7 +612,6 @@
         const currentYear = now.getFullYear();
         const target = new Date(currentYear, 11, 6, 0, 0, 0); // Dec 6 (Month is 0-indexed)
         
-        // If it's after Dec 6, next year's Dec 6? For now, just handle this year.
         if (now.getMonth() === 11 && now.getDate() === 6) {
           el.textContent = 'D-DAY — Good luck!';
           return;
@@ -630,7 +629,7 @@
         const d = Math.floor(diff / 86400000);
         const h = Math.floor((diff % 86400000) / 3600000);
         const m = Math.floor((diff % 3600000) / 60000);
-        el.textContent = `${d}d ${h}h ${m}m until Dec 6`;
+        el.textContent = `${d}d ${h}h ${m}m until examination`;
       }
       
       updateSpcCountdown();
