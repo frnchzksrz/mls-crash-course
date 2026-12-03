@@ -324,6 +324,13 @@
       color: #fff; background: #1e3b5a; font-size: .74rem; font-weight: 700; line-height: 1.25;
     }
     .reviewer-card-locked { background: #fbfcfd; opacity: .5; cursor: not-allowed; }
+    .subject-card:focus-visible { outline: 3px solid #5c7c9e; outline-offset: 3px; }
+    .quiz-reference { color: #5c7c9e; }
+    html[data-theme="dark"] .quiz-reference { color: #b8c5d1; }
+    #quiz-status.error { background: #fdecea !important; color: #842029 !important; }
+    #quiz-status.info { background: #e8f0f8 !important; color: #1e3b5a !important; }
+    html[data-theme="dark"] #quiz-status.error { background: #4d1e22 !important; color: #f5b7bd !important; }
+    html[data-theme="dark"] #quiz-status.info { background: #23374b !important; color: #b8c5d1 !important; }
     .reviewer-card-locked .reviewer-card-title { color: #5c7c9e; }
     .reviewer-card-badge.locked { color: #737373; background: #d9dce0; padding: .25rem .9rem; }
     .practice-section { margin-top: 2.05rem; }
@@ -389,8 +396,9 @@
 <div class="eyebrow">SPC Mock Board · 1st Semester</div>
 <h1>Choose a Subject</h1>
 <p class="subtitle">Built for the SPC 1st Semestral Mock Board</p>
-<p class="desc">Choose a study guide to review the concepts, or jump straight into the 150-item assessments. On iPad or tablet, tap the <strong>✏️ Scratch Pad</strong> button to work out notes with your pen.</p>
+<p class="desc">Choose a study guide to review the concepts, or start a 100-item practice assessment in AUBF, Clinical Chemistry, or ISBB. On iPad or tablet, tap the <strong>✏️ Scratch Pad</strong> button to work out notes with your pen.</p>
 </div>
+<p id="quiz-status" role="status" aria-live="polite" style="display:none; max-width:760px; margin:0 auto 1rem; padding:.8rem 1rem; border-radius:10px; background:#fff4e5; color:#854d0e; font-size:.9rem;"></p>
 <div class="selection-groups">
 <section aria-labelledby="reviewers-heading" class="selection-section">
 <h2 class="selection-section-title" id="reviewers-heading"><span aria-hidden="true">📖</span> Reviewers</h2>
@@ -445,16 +453,20 @@
 </div>
 <div class="quiz-progress-wrap"><div class="quiz-progress-fill" id="quiz-progress"></div></div>
 <div class="quiz-card" id="quiz-card">
-<span class="quiz-q-num" id="q-num">Question 1 of 150</span>
+<span class="quiz-q-num" id="q-num">Question 1 of 100</span>
 <div class="quiz-question" id="q-text"></div>
 <div id="q-choices"></div>
 <div class="quiz-explanation" id="q-explanation">
 <strong>Why this is correct</strong>
 <span id="q-explanation-text"></span>
+<div id="q-reference-text" class="quiz-reference" style="display:none; margin-top:.65rem; font-size:.84rem;"></div>
 </div>
 <div class="quiz-controls">
 <button class="secondary" id="prev-btn">← Previous</button>
-<button class="primary" id="next-btn">Next →</button>
+<div style="display:flex; gap:.55rem; flex-wrap:wrap; justify-content:flex-end;">
+<button class="primary" id="submit-btn" type="button">Submit Exam</button>
+<button class="primary" id="next-btn" type="button">Next →</button>
+</div>
 </div>
 </div>
 <div class="nav-toggle-wrap">
@@ -481,7 +493,7 @@
   <div class="modal-card">
     <div class="modal-icon">🔒</div>
     <h3>Materials Not Ready</h3>
-    <p>We sincerely apologize, but the reviewers and quizzes for the SPC Mock Board have not been uploaded yet. Please check back later!</p>
+    <p>The study reviewers are not available yet. You can access the AUBF, Clinical Chemistry, and ISBB practice quizzes from the Practice Quizzes section.</p>
     <div class="modal-actions">
       <button class="primary" onclick="document.getElementById('locked-modal').style.display='none'">Okay, got it</button>
     </div>
@@ -489,47 +501,317 @@
 </div>
 
 <script>
-  // Show the locked popup
+  // Reviewer cards intentionally remain locked. Practice quizzes load from Supabase.
   function showLockedModal(e) {
     if (e) e.preventDefault();
     document.getElementById('locked-modal').style.display = 'flex';
   }
 
   const sb = window.supabaseClient;
-  const esc = window.escapeHtml || function (s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
-      { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]
-    ));
+  const esc = window.escapeHtml || function (value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
   };
 
   const SUBJECTS = {
-    aubf: { icon: '🧪', name: 'AUBF', full: 'Analysis of Urine & Other Body Fluids', target: 150 },
-    cc:   { icon: '⚗️', name: 'Clinical Chemistry', full: 'Clinical Chemistry', target: 150 },
-    isbb: { icon: '🩸', name: 'ISBB', full: 'Immunoserology & Blood Banking', target: 150 }
+    aubf: { icon: '🧪', name: 'AUBF', full: 'Analysis of Urine & Other Body Fluids', target: 100 },
+    cc:   { icon: '⚗️', name: 'Clinical Chemistry', full: 'Clinical Chemistry', target: 100 },
+    isbb: { icon: '🩸', name: 'ISBB', full: 'Immunology, Serology, Blood Banking & Transfusion Medicine', target: 100 }
+  };
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const state = {
+    subject: null,
+    questions: [],
+    current: 0,
+    answers: new Map(),
+    submitted: false,
+    startedAt: null,
+    timerId: null,
+    elapsedSeconds: 0
   };
 
-  // We will lock the quiz cards in the render function
+  const $ = id => document.getElementById(id);
+  const selectView = $('view-select');
+  const quizView = $('view-quiz');
+  const quizStatus = $('quiz-status');
+
+  function showStatus(message, kind = 'info') {
+    quizStatus.textContent = message;
+    quizStatus.className = kind;
+    quizStatus.style.display = 'block';
+  }
+  function clearStatus() {
+    quizStatus.textContent = '';
+    quizStatus.style.display = 'none';
+    quizStatus.className = '';
+  }
+  function showSelectView() {
+    quizView.style.display = 'none';
+    selectView.style.display = '';
+    clearStatus();
+  }
+  function showQuizView() {
+    selectView.style.display = 'none';
+    quizView.style.display = 'block';
+  }
+  function resetTimer() {
+    if (state.timerId) window.clearInterval(state.timerId);
+    state.timerId = null;
+    state.elapsedSeconds = 0;
+    updateTimer();
+  }
+  function updateTimer() {
+    const total = state.elapsedSeconds;
+    const minutes = Math.floor(total / 60).toString().padStart(2, '0');
+    const seconds = (total % 60).toString().padStart(2, '0');
+    $('quiz-timer').textContent = `${minutes}:${seconds}`;
+  }
+  function startTimer() {
+    resetTimer();
+    state.startedAt = Date.now();
+    state.timerId = window.setInterval(() => {
+      if (!state.submitted && state.startedAt) {
+        state.elapsedSeconds = Math.floor((Date.now() - state.startedAt) / 1000);
+        updateTimer();
+      }
+    }, 1000);
+  }
+  function stopTimer() {
+    if (state.startedAt) state.elapsedSeconds = Math.floor((Date.now() - state.startedAt) / 1000);
+    if (state.timerId) window.clearInterval(state.timerId);
+    state.timerId = null;
+    updateTimer();
+  }
+
   function renderSubjects() {
-    const grid = document.getElementById('subject-grid');
+    const grid = $('subject-grid');
     grid.innerHTML = '';
-    Object.entries(SUBJECTS).forEach(([key, s]) => {
-      const card = document.createElement('div');
-      card.className = 'subject-card locked-card';
+    Object.entries(SUBJECTS).forEach(([key, subject]) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'subject-card';
+      card.setAttribute('aria-label', `Start ${subject.name}, 100-item practice quiz`);
       card.innerHTML = `
-        <div class="subject-icon" style="filter: grayscale(1); opacity: 0.5;">🔒</div>
-        <div class="subject-title" style="color: #5c7c9e;">${esc(s.name)}</div>
-        <div class="subject-full">${esc(s.full)}</div>
-        <div class="subject-badge locked">🔒 Coming Soon</div>
+        <div class="subject-icon" aria-hidden="true">${subject.icon}</div>
+        <div class="subject-title">${esc(subject.name)}</div>
+        <div class="subject-full">${esc(subject.full)}</div>
+        <div class="subject-badge">100 items</div>
       `;
-      card.addEventListener('click', showLockedModal);
+      card.addEventListener('click', () => loadSubject(key));
       grid.appendChild(card);
     });
   }
 
-  // Initialize page
+  async function loadSubject(subject) {
+    clearStatus();
+    if (!SUBJECTS[subject]) return;
+    if (!window.supabaseClient || typeof window.supabaseClient.from !== 'function') {
+      showStatus('Supabase is not initialized. Check that config.js loads successfully and exposes window.supabaseClient.', 'error');
+      return;
+    }
+
+    state.subject = subject;
+    state.questions = [];
+    state.answers = new Map();
+    state.current = 0;
+    state.submitted = false;
+    state.startedAt = null;
+    resetTimer();
+    showQuizView();
+    $('quiz-title').textContent = `${SUBJECTS[subject].name} · Loading…`;
+    $('q-text').textContent = 'Loading questions from Supabase…';
+    $('q-choices').innerHTML = '';
+    $('q-explanation').classList.remove('show');
+    $('complete-banner').classList.remove('show');
+    $('quiz-progress').style.width = '0%';
+    $('quiz-score').textContent = '';
+    $('quiz-status').style.display = 'none';
+
+    try {
+      const { data, error } = await window.supabaseClient
+        .from('spcmockboards_questions')
+        .select('id, subject, item_number, question, choices, correct_index, explanation, reference')
+        .eq('subject', subject)
+        .order('item_number', { ascending: true });
+
+      if (error) throw error;
+      if (!Array.isArray(data) || data.length !== SUBJECTS[subject].target) {
+        throw new Error(`Expected 100 ${SUBJECTS[subject].name} questions, but Supabase returned ${Array.isArray(data) ? data.length : 0}. Verify the SQL insert and subject values.`);
+      }
+      const valid = data.every((q, i) =>
+        q.subject === subject && q.item_number === i + 1 &&
+        Array.isArray(q.choices) && q.choices.length === 4 &&
+        Number.isInteger(q.correct_index) && q.correct_index >= 0 && q.correct_index <= 3
+      );
+      if (!valid) throw new Error('The returned question data has an invalid item number, choice array, or correct_index. Check the Supabase rows.');
+
+      state.questions = data;
+      $('quiz-title').textContent = `${SUBJECTS[subject].name} · 100 Items`;
+      startTimer();
+      renderQuiz();
+    } catch (error) {
+      console.error('SPC mockboard question load failed:', error);
+      showSelectView();
+      showStatus(`Unable to load ${SUBJECTS[subject].name}: ${error.message || error}. Confirm that public.spcmockboards_questions contains 100 rows for subject '${subject}' and that its SELECT policy permits reading.`, 'error');
+      state.subject = null;
+    }
+  }
+
+  function renderQuiz() {
+    renderQuestion();
+    renderNavigator();
+    updateProgress();
+    $('complete-banner').classList.toggle('show', state.submitted);
+    $('submit-btn').style.display = state.submitted ? 'none' : 'inline-block';
+    $('next-btn').textContent = state.current === state.questions.length - 1 ? 'Last Question' : 'Next →';
+    $('next-btn').disabled = state.current === state.questions.length - 1;
+  }
+
+  function renderQuestion() {
+    const q = state.questions[state.current];
+    if (!q) return;
+    $('q-num').textContent = `Question ${q.item_number} of ${state.questions.length}`;
+    $('q-text').textContent = q.question;
+    const selected = state.answers.get(q.item_number);
+    const choices = $('q-choices');
+    choices.innerHTML = '';
+
+    q.choices.forEach((choice, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'quiz-choice';
+      if (selected === index) button.classList.add('chosen');
+      if (state.submitted && index === q.correct_index) button.classList.add('correct');
+      if (state.submitted && selected === index && selected !== q.correct_index) button.classList.add('wrong');
+      button.disabled = state.submitted;
+      const letter = document.createElement('span');
+      letter.className = 'choice-letter';
+      letter.textContent = LETTERS[index];
+      const text = document.createElement('span');
+      text.textContent = choice;
+      button.append(letter, text);
+      if (!state.submitted) {
+        button.setAttribute('aria-pressed', selected === index ? 'true' : 'false');
+        button.addEventListener('click', () => {
+          state.answers.set(q.item_number, index);
+          renderQuestion();
+          renderNavigator();
+          updateProgress();
+        });
+      }
+      choices.appendChild(button);
+    });
+
+    $('prev-btn').disabled = state.current === 0;
+    $('next-btn').disabled = state.current === state.questions.length - 1;
+    $('q-explanation').classList.toggle('show', state.submitted);
+    if (state.submitted) {
+      $('q-explanation-text').textContent = `Correct answer: ${LETTERS[q.correct_index]}. ${q.choices[q.correct_index]}\n${q.explanation || 'No rationale supplied.'}`;
+      $('q-reference-text').textContent = `Reference: ${q.reference || 'Reference not supplied.'}`;
+      $('q-reference-text').style.display = 'block';
+    } else {
+      $('q-explanation-text').textContent = '';
+      $('q-reference-text').textContent = '';
+      $('q-reference-text').style.display = 'none';
+    }
+    $('quiz-score').textContent = state.submitted
+      ? `${calculateScore()} / ${state.questions.length} correct`
+      : `${state.answers.size} / ${state.questions.length} answered`;
+  }
+
+  function renderNavigator() {
+    const grid = $('nav-grid');
+    grid.innerHTML = '';
+    state.questions.forEach((q, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'nav-bubble';
+      if (state.submitted && state.answers.get(q.item_number) === q.correct_index) button.classList.add('correct');
+      else if (state.submitted && state.answers.has(q.item_number)) button.classList.add('wrong');
+      if (index === state.current) button.classList.add('current');
+      button.textContent = q.item_number;
+      button.setAttribute('aria-label', `Go to question ${q.item_number}`);
+      button.addEventListener('click', () => {
+        state.current = index;
+        renderQuestion();
+        renderNavigator();
+      });
+      grid.appendChild(button);
+    });
+  }
+
+  function updateProgress() {
+    const answered = state.answers.size;
+    $('quiz-progress').style.width = `${(answered / state.questions.length) * 100}%`;
+    $('quiz-score').textContent = state.submitted
+      ? `${calculateScore()} / ${state.questions.length} correct`
+      : `${answered} / ${state.questions.length} answered`;
+  }
+
+  function calculateScore() {
+    return state.questions.reduce((score, q) => score + (state.answers.get(q.item_number) === q.correct_index ? 1 : 0), 0);
+  }
+
+  function submitExam() {
+    if (state.submitted || !state.questions.length) return;
+    const unanswered = state.questions.length - state.answers.size;
+    const message = unanswered
+      ? `You have ${unanswered} unanswered question(s). Submit anyway? Unanswered questions will be scored as incorrect.`
+      : 'Submit your examination and reveal your score, correct answers, rationales, and references?';
+    if (!window.confirm(message)) return;
+
+    state.submitted = true;
+    stopTimer();
+    const score = calculateScore();
+    const percent = (score / state.questions.length) * 100;
+    $('complete-title').textContent = `${score} / ${state.questions.length} correct · ${percent.toFixed(1)}%`;
+    $('complete-score').textContent = `${state.answers.size} answered · ${unanswered} unanswered · Time: ${$('quiz-timer').textContent}. Navigate through the questions to review the correct answers, rationales, and references.`;
+    renderQuiz();
+    $('complete-banner').classList.add('show');
+  }
+
+  function backToSubjects() {
+    if (!state.submitted && state.questions.length && !window.confirm('Leave this examination? Your current answers will be cleared.')) return;
+    stopTimer();
+    state.subject = null;
+    state.questions = [];
+    state.answers = new Map();
+    state.submitted = false;
+    $('nav-panel').classList.remove('open');
+    $('nav-toggle').textContent = 'View Question Navigator';
+    showSelectView();
+  }
+
+  $('quiz-back').addEventListener('click', backToSubjects);
+  $('prev-btn').addEventListener('click', () => {
+    if (state.current > 0) {
+      state.current--;
+      renderQuestion();
+      renderNavigator();
+    }
+  });
+  $('next-btn').addEventListener('click', () => {
+    if (state.current < state.questions.length - 1) {
+      state.current++;
+      renderQuestion();
+      renderNavigator();
+    }
+  });
+  $('submit-btn').addEventListener('click', submitExam);
+  $('complete-retake').addEventListener('click', () => {
+    if (state.subject) loadSubject(state.subject);
+  });
+  $('complete-subjects').addEventListener('click', backToSubjects);
+  $('nav-toggle').addEventListener('click', () => {
+    const panel = $('nav-panel');
+    panel.classList.toggle('open');
+    $('nav-toggle').textContent = panel.classList.contains('open') ? 'Hide Question Navigator' : 'View Question Navigator';
+  });
+
   renderSubjects();
 
-  // Theme toggle logic
+  // Theme toggle logic from the original page.
   document.getElementById('theme-toggle').addEventListener('click', () => {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     if (isDark) {
