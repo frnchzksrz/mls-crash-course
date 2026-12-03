@@ -391,6 +391,8 @@
     .flashcard-explanation-divider { width:58px; height:1px; flex:0 0 1px; background:rgba(255,255,255,.42); }
     .flashcard-explanation-text { width:100%; color:rgba(255,255,255,.94); font-size:.98rem; line-height:1.65; font-weight:450; white-space:pre-wrap; overflow-wrap:anywhere; }
     .flashcard-explanation-text:empty, .flashcard-explanation-divider[hidden] { display:none; }
+    .flashcard-source-text { width:100%; color:rgba(223,232,242,.66); font-size:.76rem; line-height:1.5; font-weight:400; white-space:pre-wrap; overflow-wrap:anywhere; text-align:center; padding-top:.75rem; border-top:1px solid rgba(255,255,255,.16); }
+    .flashcard-source-text:empty { display:none; }
     .flashcard-tap-hint { position:absolute; bottom:3.25rem; font-size:.68rem; opacity:.52; }
     .flashcard-footer { position:absolute; z-index:5; left:1.15rem; right:1.15rem; bottom:.85rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:28px; padding:0 .2rem; }
     .flashcard-report-btn { width:25px; height:25px; display:inline-grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#b54747; opacity:.43; font-size:1rem; line-height:1; cursor:pointer; padding:0; transition:opacity .15s,background .15s; }
@@ -637,7 +639,7 @@
     <button class="fc-modal-x" type="button" data-close-fc-modal="flashcard-form-modal" aria-label="Close">×</button>
     <div class="fc-modal-kicker">COMMUNITY FLASHCARDS</div>
     <h3 id="flashcard-form-title">Add a Flashcard</h3>
-    <p class="fc-modal-intro">Write the prompt on the front. On the back, enter the main answer separately from its rationale or explanation. Your username will appear on the card.</p>
+    <p class="fc-modal-intro">Write the prompt on the front. On the back, enter the main answer separately from its rationale or explanation, then add an optional source citation. Your username will appear on the card.</p>
     <form id="flashcard-form">
       <label class="fc-form-label" for="flashcard-front">FRONT — Question or prompt</label>
       <textarea id="flashcard-front" maxlength="2000" rows="3" placeholder="Example: What pigment can turn urine black on standing?" required></textarea>
@@ -645,7 +647,9 @@
       <textarea id="flashcard-answer" maxlength="1000" rows="2" placeholder="Example: Melanin" required></textarea>
       <label class="fc-form-label" for="flashcard-explanation">RATIONALE / EXPLANATION — Supporting details (optional)</label>
       <textarea id="flashcard-explanation" maxlength="3000" rows="4" placeholder="Explain why this answer is correct, including the mechanism or relevant clinical detail."></textarea>
-      <div class="fc-form-footnote">The answer will appear larger on the reverse side. Subject: <strong id="flashcard-form-subject"></strong></div>
+      <label class="fc-form-label" for="flashcard-source">SOURCE — Reference or citation (optional)</label>
+      <textarea id="flashcard-source" maxlength="1500" rows="2" placeholder="Example: Strasinger & Di Lorenzo, 7th ed., Chapter 4, p. 85; or a DOI / URL."></textarea>
+      <div class="fc-form-footnote">The answer appears largest, followed by the explanation and a smaller, subtle source citation. Subject: <strong id="flashcard-form-subject"></strong></div>
       <div class="fc-modal-actions">
         <button class="fc-action-btn secondary" type="button" data-close-fc-modal="flashcard-form-modal">Cancel</button>
         <button class="fc-action-btn primary" id="flashcard-save-btn" type="submit">Save Flashcard</button>
@@ -975,7 +979,7 @@
     if (!subject) return;
     const { data, error } = await window.supabaseClient
       .from('spcmockboard_flashcards')
-      .select('id, subject, front, answer, explanation, back, created_by, creator_username, created_at, updated_at')
+      .select('id, subject, front, answer, explanation, source, back, created_by, creator_username, created_at, updated_at')
       .eq('subject', subject)
       .order('created_at', { ascending: false });
     if (error) {
@@ -1037,6 +1041,7 @@
               <div class="flashcard-answer-text"></div>
               <div class="flashcard-explanation-divider" hidden></div>
               <div class="flashcard-explanation-text"></div>
+              <div class="flashcard-source-text"></div>
             </div>
             <span class="flashcard-tap-hint">Tap to return ↻</span>
           </div>
@@ -1055,9 +1060,11 @@
     const legacyParts = splitLegacyFlashcardBack(cardData.back);
     const answerText = String(cardData.answer || legacyParts.answer || '').trim();
     const explanationText = String(cardData.explanation || legacyParts.explanation || '').trim();
+    const sourceText = String(cardData.source || '').trim();
     card.querySelector('.flashcard-answer-text').textContent = answerText;
     card.querySelector('.flashcard-explanation-text').textContent = explanationText;
     card.querySelector('.flashcard-explanation-divider').hidden = !explanationText;
+    card.querySelector('.flashcard-source-text').textContent = sourceText ? `Source: ${sourceText}` : '';
 
     const flipArea = card.querySelector('.flashcard-flip-area');
     const toggleFlip = () => {
@@ -1102,6 +1109,7 @@
     $('flashcard-front').value = cardData?.front || '';
     $('flashcard-answer').value = cardData?.answer || legacyParts.answer || '';
     $('flashcard-explanation').value = cardData?.explanation || legacyParts.explanation || '';
+    $('flashcard-source').value = cardData?.source || '';
     $('flashcard-save-btn').textContent = cardData ? 'Save Changes' : 'Save Flashcard';
     openFlashcardModal('flashcard-form-modal');
     setTimeout(() => $('flashcard-front').focus(), 0);
@@ -1113,7 +1121,8 @@
     const front = $('flashcard-front').value.trim();
     const answer = $('flashcard-answer').value.trim();
     const explanation = $('flashcard-explanation').value.trim();
-    if (!front || !answer) { showFlashcardStatus('The front prompt and answer are required. The rationale/explanation is optional.', 'error'); return; }
+    const source = $('flashcard-source').value.trim();
+    if (!front || !answer) { showFlashcardStatus('The front prompt and answer are required. The rationale/explanation and source are optional.', 'error'); return; }
     const saveButton = $('flashcard-save-btn');
     saveButton.disabled = true;
     saveButton.textContent = 'Saving…';
@@ -1122,12 +1131,12 @@
       let result;
       if (flashcardState.editingCard) {
         result = await window.supabaseClient.from('spcmockboard_flashcards')
-          .update({ front, answer, explanation: explanation || null })
+          .update({ front, answer, explanation: explanation || null, source: source || null })
           .eq('id', flashcardState.editingCard.id)
           .eq('created_by', flashcardState.user.id);
       } else {
         result = await window.supabaseClient.from('spcmockboard_flashcards')
-          .insert({ subject: flashcardState.subject, front, answer, explanation: explanation || null });
+          .insert({ subject: flashcardState.subject, front, answer, explanation: explanation || null, source: source || null });
       }
       if (result.error) throw result.error;
       closeFlashcardModal('flashcard-form-modal');
@@ -1226,7 +1235,7 @@
       }
       const cardIds = [...new Set(reports.map(r => r.flashcard_id))];
       const { data: cards, error: cardError } = await window.supabaseClient.from('spcmockboard_flashcards')
-        .select('id, subject, front, back, creator_username').in('id', cardIds);
+        .select('id, subject, front, answer, explanation, source, back, creator_username').in('id', cardIds);
       if (cardError) throw cardError;
       const cardMap = new Map((cards || []).map(c => [String(c.id), c]));
       list.innerHTML = '';
@@ -1240,6 +1249,9 @@
             <span class="flashcard-report-status">${esc(report.status)}</span>
           </div>
           <div class="flashcard-report-content"><strong>Reported card:</strong> ${esc(linkedCard?.front || 'The reported card is no longer available.')}
+<strong>Answer:</strong> ${esc(linkedCard?.answer || linkedCard?.back || 'Unavailable')}
+${linkedCard?.explanation ? `<strong>Explanation:</strong> ${esc(linkedCard.explanation)}` : ''}
+${linkedCard?.source ? `<strong>Source:</strong> ${esc(linkedCard.source)}` : ''}
 <strong>Issue:</strong> ${esc(report.issue)}</div>
           <div class="flashcard-report-meta">Submitted by ${esc(formatFlashcardHandle(report.reporter_username))} · ${new Date(report.created_at).toLocaleString()}</div>
           <div class="flashcard-report-meta">Card contributor: ${esc(linkedCard ? formatFlashcardHandle(linkedCard.creator_username) : 'Unavailable')}</div>
