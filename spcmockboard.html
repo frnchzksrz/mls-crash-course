@@ -386,7 +386,11 @@
     .flashcard-front { background:linear-gradient(145deg,#f0f5fa,#e6eef6); }
     .flashcard-back { background:linear-gradient(145deg,#2a4769,#35577b); color:#fff; transform:rotateY(180deg); }
     .flashcard-face-text { font-size:1.12rem; line-height:1.65; font-weight:500; width:100%; }
-    .flashcard-back .flashcard-face-text { color:#fff; }
+    .flashcard-back-content { width:100%; max-height:100%; overflow-y:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:.25rem .15rem; }
+    .flashcard-answer-text { width:100%; color:#fff; font-size:clamp(1.45rem,3vw,1.85rem); line-height:1.35; font-weight:800; letter-spacing:-.02em; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .flashcard-explanation-divider { width:58px; height:1px; flex:0 0 1px; background:rgba(255,255,255,.42); }
+    .flashcard-explanation-text { width:100%; color:rgba(255,255,255,.94); font-size:.98rem; line-height:1.65; font-weight:450; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .flashcard-explanation-text:empty, .flashcard-explanation-divider[hidden] { display:none; }
     .flashcard-tap-hint { position:absolute; bottom:3.25rem; font-size:.68rem; opacity:.52; }
     .flashcard-footer { position:absolute; z-index:5; left:1.15rem; right:1.15rem; bottom:.85rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:28px; padding:0 .2rem; }
     .flashcard-report-btn { width:25px; height:25px; display:inline-grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#b54747; opacity:.43; font-size:1rem; line-height:1; cursor:pointer; padding:0; transition:opacity .15s,background .15s; }
@@ -633,13 +637,15 @@
     <button class="fc-modal-x" type="button" data-close-fc-modal="flashcard-form-modal" aria-label="Close">×</button>
     <div class="fc-modal-kicker">COMMUNITY FLASHCARDS</div>
     <h3 id="flashcard-form-title">Add a Flashcard</h3>
-    <p class="fc-modal-intro">Write the prompt on the front and the answer on the back. Your username will appear on the card.</p>
+    <p class="fc-modal-intro">Write the prompt on the front. On the back, enter the main answer separately from its rationale or explanation. Your username will appear on the card.</p>
     <form id="flashcard-form">
       <label class="fc-form-label" for="flashcard-front">FRONT — Question or prompt</label>
-      <textarea id="flashcard-front" maxlength="2000" rows="3" placeholder="Example: What is the normal urine pH range?" required></textarea>
-      <label class="fc-form-label" for="flashcard-back">BACK — Answer or explanation</label>
-      <textarea id="flashcard-back" maxlength="3000" rows="4" placeholder="Example: Approximately 4.5–8.0; commonly around 6.0." required></textarea>
-      <div class="fc-form-footnote">Subject: <strong id="flashcard-form-subject"></strong></div>
+      <textarea id="flashcard-front" maxlength="2000" rows="3" placeholder="Example: What pigment can turn urine black on standing?" required></textarea>
+      <label class="fc-form-label" for="flashcard-answer">BACK — Answer</label>
+      <textarea id="flashcard-answer" maxlength="1000" rows="2" placeholder="Example: Melanin" required></textarea>
+      <label class="fc-form-label" for="flashcard-explanation">RATIONALE / EXPLANATION — Supporting details (optional)</label>
+      <textarea id="flashcard-explanation" maxlength="3000" rows="4" placeholder="Explain why this answer is correct, including the mechanism or relevant clinical detail."></textarea>
+      <div class="fc-form-footnote">The answer will appear larger on the reverse side. Subject: <strong id="flashcard-form-subject"></strong></div>
       <div class="fc-modal-actions">
         <button class="fc-action-btn secondary" type="button" data-close-fc-modal="flashcard-form-modal">Cancel</button>
         <button class="fc-action-btn primary" id="flashcard-save-btn" type="submit">Save Flashcard</button>
@@ -969,14 +975,14 @@
     if (!subject) return;
     const { data, error } = await window.supabaseClient
       .from('spcmockboard_flashcards')
-      .select('id, subject, front, back, created_by, creator_username, created_at, updated_at')
+      .select('id, subject, front, answer, explanation, back, created_by, creator_username, created_at, updated_at')
       .eq('subject', subject)
       .order('created_at', { ascending: false });
     if (error) {
       console.error('Flashcard loading failed:', error);
       $('flashcard-grid').innerHTML = '';
       $('flashcard-empty').style.display = 'none';
-      showFlashcardStatus(`Unable to load flashcards: ${error.message}. Run spcmockboard_flashcards.sql and confirm the public read policy.`, 'error');
+      showFlashcardStatus(`Unable to load flashcards: ${error.message}. Run the complete flashcard SQL migration and confirm the public read policy.`, 'error');
       return;
     }
     const previouslyDisplayedId = flashcardState.cards[flashcardState.currentIndex]?.id;
@@ -988,6 +994,19 @@
     flashcardState.currentIndex = Math.max(0, Math.min(flashcardState.currentIndex, flashcardState.cards.length - 1));
     renderFlashcards();
     if (flashcardState.isAdmin) refreshAdminPendingCount();
+  }
+
+  // Older cards stored the answer and explanation together in `back`.
+  // The migration splits at the first blank line; this client fallback keeps
+  // cards readable while a deployment or migration is in progress.
+  function splitLegacyFlashcardBack(value) {
+    const text = String(value || '').replace(/\r\n/g, '\n').trim();
+    if (!text) return { answer: '', explanation: '' };
+    const pieces = text.split(/\n[ \t]*\n/);
+    return {
+      answer: (pieces.shift() || '').trim(),
+      explanation: pieces.join('\n\n').trim()
+    };
   }
 
   function renderFlashcards() {
@@ -1014,7 +1033,11 @@
             <span class="flashcard-tap-hint">Tap to reveal the answer ↻</span>
           </div>
           <div class="flashcard-face flashcard-back">
-            <div class="flashcard-face-text"></div>
+            <div class="flashcard-back-content">
+              <div class="flashcard-answer-text"></div>
+              <div class="flashcard-explanation-divider" hidden></div>
+              <div class="flashcard-explanation-text"></div>
+            </div>
             <span class="flashcard-tap-hint">Tap to return ↻</span>
           </div>
         </div>
@@ -1027,9 +1050,14 @@
           <span class="flashcard-author" title="Card contributor">${esc(formatFlashcardHandle(cardData.creator_username))}</span>
         </div>
       </div>`;
-    const faces = card.querySelectorAll('.flashcard-face-text');
-    faces[0].textContent = cardData.front;
-    faces[1].textContent = cardData.back;
+    card.querySelector('.flashcard-front .flashcard-face-text').textContent = cardData.front;
+
+    const legacyParts = splitLegacyFlashcardBack(cardData.back);
+    const answerText = String(cardData.answer || legacyParts.answer || '').trim();
+    const explanationText = String(cardData.explanation || legacyParts.explanation || '').trim();
+    card.querySelector('.flashcard-answer-text').textContent = answerText;
+    card.querySelector('.flashcard-explanation-text').textContent = explanationText;
+    card.querySelector('.flashcard-explanation-divider').hidden = !explanationText;
 
     const flipArea = card.querySelector('.flashcard-flip-area');
     const toggleFlip = () => {
@@ -1070,8 +1098,10 @@
     flashcardState.editingCard = cardData;
     $('flashcard-form-title').textContent = cardData ? 'Edit Your Flashcard' : 'Add a Flashcard';
     $('flashcard-form-subject').textContent = FLASHCARD_SUBJECTS[flashcardState.subject].name;
+    const legacyParts = splitLegacyFlashcardBack(cardData?.back || '');
     $('flashcard-front').value = cardData?.front || '';
-    $('flashcard-back').value = cardData?.back || '';
+    $('flashcard-answer').value = cardData?.answer || legacyParts.answer || '';
+    $('flashcard-explanation').value = cardData?.explanation || legacyParts.explanation || '';
     $('flashcard-save-btn').textContent = cardData ? 'Save Changes' : 'Save Flashcard';
     openFlashcardModal('flashcard-form-modal');
     setTimeout(() => $('flashcard-front').focus(), 0);
@@ -1081,8 +1111,9 @@
     event.preventDefault();
     if (!requireFlashcardLogin()) return;
     const front = $('flashcard-front').value.trim();
-    const back = $('flashcard-back').value.trim();
-    if (!front || !back) { showFlashcardStatus('Both the front and back are required.', 'error'); return; }
+    const answer = $('flashcard-answer').value.trim();
+    const explanation = $('flashcard-explanation').value.trim();
+    if (!front || !answer) { showFlashcardStatus('The front prompt and answer are required. The rationale/explanation is optional.', 'error'); return; }
     const saveButton = $('flashcard-save-btn');
     saveButton.disabled = true;
     saveButton.textContent = 'Saving…';
@@ -1091,12 +1122,12 @@
       let result;
       if (flashcardState.editingCard) {
         result = await window.supabaseClient.from('spcmockboard_flashcards')
-          .update({ front, back })
+          .update({ front, answer, explanation: explanation || null })
           .eq('id', flashcardState.editingCard.id)
           .eq('created_by', flashcardState.user.id);
       } else {
         result = await window.supabaseClient.from('spcmockboard_flashcards')
-          .insert({ subject: flashcardState.subject, front, back });
+          .insert({ subject: flashcardState.subject, front, answer, explanation: explanation || null });
       }
       if (result.error) throw result.error;
       closeFlashcardModal('flashcard-form-modal');
