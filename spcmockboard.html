@@ -355,6 +355,100 @@
       .reviewer-card { min-height: 190px; }
     }
 
+
+    /* Community flashcards */
+    #view-flashcards { display:none; }
+    .flashcards-top { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+    .flashcards-heading { flex:1; min-width:180px; }
+    .flashcards-heading #flashcards-title { color:#1e3b5a; font-family:'Playfair Display',serif; font-size:1.55rem; font-weight:700; }
+    .flashcards-heading p { color:#5c7c9e; font-size:.86rem; margin-top:.15rem; }
+    .flashcards-actions { display:flex; gap:.55rem; align-items:center; flex-wrap:wrap; }
+    .fc-action-btn { display:inline-flex; align-items:center; justify-content:center; gap:.35rem; border:1px solid transparent; border-radius:999px; padding:.65rem 1.05rem; font:600 .86rem 'Inter',sans-serif; text-decoration:none; cursor:pointer; transition:all .18s ease; }
+    .fc-action-btn.primary { background:#1e3b5a; color:#fff; }
+    .fc-action-btn.primary:hover { background:#162d45; transform:translateY(-1px); }
+    .fc-action-btn.secondary { background:#e8f0f8; color:#1e3b5a; border-color:rgba(30,59,90,.12); }
+    .fc-action-btn.secondary:hover { background:#d9e6f2; }
+    .fc-action-btn.danger { background:#b42318; color:#fff; }
+    .fc-action-btn.danger:hover { background:#912018; }
+    .flashcard-status { max-width:900px; margin:0 auto 1rem; padding:.75rem 1rem; border-radius:10px; font-size:.88rem; }
+    .flashcard-status.info { display:block; background:#e8f0f8; color:#1e3b5a; }
+    .flashcard-status.success { display:block; background:#e7f5eb; color:#17643a; }
+    .flashcard-status.error { display:block; background:#fdecea; color:#842029; }
+    .flashcard-instructions { color:#5c7c9e; font-size:.86rem; margin:.7rem 0 1.1rem; padding:.7rem .9rem; background:rgba(232,240,248,.65); border-radius:10px; }
+    .flashcard-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+    .community-flashcard { min-width:0; display:flex; flex-direction:column; padding:.85rem; background:#fff; border:1px solid rgba(30,59,90,.12); border-radius:18px; box-shadow:0 7px 20px rgba(30,59,90,.045); }
+    .flashcard-flip-area { min-height:250px; perspective:1100px; cursor:pointer; outline:none; }
+    .flashcard-flip-area:focus-visible { outline:2px solid #5c7c9e; outline-offset:4px; border-radius:14px; }
+    .flashcard-inner { width:100%; min-height:250px; position:relative; transform-style:preserve-3d; transition:transform .48s cubic-bezier(.2,.7,.2,1); }
+    .community-flashcard.is-flipped .flashcard-inner { transform:rotateY(180deg); }
+    .flashcard-face { position:absolute; inset:0; min-height:250px; padding:1.2rem; border-radius:14px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .flashcard-front { background:linear-gradient(145deg,#f0f5fa,#e6eef6); border:1px solid rgba(30,59,90,.09); }
+    .flashcard-back { background:linear-gradient(145deg,#1e3b5a,#294d70); color:#fff; transform:rotateY(180deg); }
+    .flashcard-side-label { position:absolute; top:.85rem; left:1rem; font-size:.65rem; font-weight:800; letter-spacing:.16em; opacity:.65; }
+    .flashcard-back .flashcard-side-label { color:#fff; }
+    .flashcard-face-text { font-size:1.06rem; line-height:1.58; font-weight:500; width:100%; }
+    .flashcard-back .flashcard-face-text { color:#fff; }
+    .flashcard-tap-hint { position:absolute; bottom:.8rem; font-size:.68rem; opacity:.55; }
+    .flashcard-footer { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:30px; padding:.5rem .1rem 0; }
+    .flashcard-report-btn { width:25px; height:25px; display:inline-grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#b54747; opacity:.46; font-size:1rem; line-height:1; cursor:pointer; padding:0; transition:opacity .15s,background .15s; }
+    .flashcard-report-btn:hover,.flashcard-report-btn:focus-visible { opacity:1; background:#fff0f0; outline:none; }
+    .flashcard-footer-right { display:flex; align-items:center; justify-content:flex-end; gap:.45rem; min-width:0; }
+    .flashcard-owner-action { border:0; background:transparent; color:#718096; font:500 .68rem 'Inter',sans-serif; cursor:pointer; padding:.18rem .25rem; opacity:.62; }
+    .flashcard-owner-action:hover { color:#1e3b5a; opacity:1; text-decoration:underline; }
+    .flashcard-owner-action.delete:hover { color:#b42318; }
+    .flashcard-author { color:#7b8794; font-size:.68rem; max-width:135px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; }
+    .flashcard-empty { text-align:center; background:#fff; border:1px dashed rgba(30,59,90,.2); border-radius:18px; padding:2.5rem 1rem; margin-top:.4rem; }
+    .flashcard-empty-icon { font-size:2.4rem; margin-bottom:.5rem; }
+    .flashcard-empty h3 { color:#1e3b5a; font-family:'Playfair Display',serif; font-size:1.25rem; margin-bottom:.25rem; }
+    .flashcard-empty p { color:#5c7c9e; font-size:.9rem; margin-bottom:1rem; }
+    .fc-modal-overlay { display:none; position:fixed; inset:0; z-index:700; background:rgba(10,20,31,.58); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:1rem; }
+    .fc-modal-card { position:relative; width:min(100%,560px); max-height:90vh; overflow:auto; background:#fff; color:#263746; border-radius:20px; padding:1.7rem; box-shadow:0 25px 70px rgba(0,0,0,.25); }
+    .fc-reports-modal-card { width:min(100%,850px); }
+    .fc-modal-x { position:absolute; top:.65rem; right:.8rem; width:34px; height:34px; border:0; background:transparent; color:#6b7280; font-size:1.6rem; cursor:pointer; border-radius:50%; }
+    .fc-modal-x:hover { background:#f1f4f7; color:#1e3b5a; }
+    .fc-modal-kicker { font-size:.65rem; letter-spacing:.2em; color:#c0392b; font-weight:800; margin-bottom:.35rem; }
+    .fc-modal-card h3 { color:#1e3b5a; font-family:'Playfair Display',serif; font-size:1.45rem; margin:0 2rem .35rem 0; }
+    .fc-modal-intro { color:#64748b; font-size:.87rem; margin-bottom:1.2rem; }
+    .fc-form-label { display:block; color:#1e3b5a; font-size:.72rem; font-weight:800; letter-spacing:.08em; margin:.9rem 0 .35rem; }
+    .fc-modal-card textarea { display:block; width:100%; resize:vertical; min-height:90px; padding:.85rem .95rem; border:1px solid #cbd5e1; border-radius:10px; color:#1e293b; background:#fbfcfe; font:400 .92rem/1.55 'Inter',sans-serif; outline:none; }
+    .fc-modal-card textarea:focus { border-color:#52789b; box-shadow:0 0 0 3px rgba(82,120,155,.13); }
+    .fc-form-footnote { margin-top:.7rem; color:#64748b; font-size:.8rem; }
+    .fc-modal-actions { display:flex; justify-content:flex-end; gap:.55rem; flex-wrap:wrap; margin-top:1.2rem; }
+    .flashcard-reports-list { display:grid; gap:.75rem; }
+    .flashcard-report-item { border:1px solid #e2e8f0; border-radius:12px; padding:1rem; background:#fbfcfe; }
+    .flashcard-report-top { display:flex; align-items:flex-start; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
+    .flashcard-report-status { color:#8a4b08; background:#fff4d6; border-radius:20px; padding:.2rem .6rem; font-size:.68rem; font-weight:700; text-transform:uppercase; }
+    .flashcard-report-content { color:#334155; font-size:.87rem; margin:.6rem 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .flashcard-report-meta { color:#7b8794; font-size:.73rem; }
+    .flashcard-report-actions { display:flex; gap:.45rem; margin-top:.7rem; flex-wrap:wrap; }
+    .flashcard-report-actions button { border:1px solid #d5dde6; border-radius:20px; background:#fff; color:#334155; padding:.38rem .75rem; font:600 .72rem 'Inter',sans-serif; cursor:pointer; }
+    .flashcard-report-actions button:hover { border-color:#1e3b5a; color:#1e3b5a; }
+    html[data-theme="dark"] .flashcards-heading #flashcards-title { color:#8ab4d9; }
+    html[data-theme="dark"] .flashcards-heading p, html[data-theme="dark"] .flashcard-instructions { color:#b8c5d1; }
+    html[data-theme="dark"] .flashcard-instructions { background:#1a2b3d; }
+    html[data-theme="dark"] .community-flashcard { background:#1a2b3d; border-color:rgba(255,255,255,.1); }
+    html[data-theme="dark"] .flashcard-front { background:linear-gradient(145deg,#23374b,#1a2b3d); border-color:rgba(255,255,255,.08); }
+    html[data-theme="dark"] .flashcard-front .flashcard-face-text { color:#e8eef5; }
+    html[data-theme="dark"] .flashcard-report-btn { color:#f08a8a; }
+    html[data-theme="dark"] .flashcard-report-btn:hover { background:#4d1e22; }
+    html[data-theme="dark"] .flashcard-owner-action { color:#9eafbf; }
+    html[data-theme="dark"] .flashcard-author { color:#94a3b8; }
+    html[data-theme="dark"] .flashcard-empty { background:#1a2b3d; border-color:rgba(255,255,255,.15); }
+    html[data-theme="dark"] .flashcard-empty h3 { color:#8ab4d9; }
+    html[data-theme="dark"] .flashcard-empty p { color:#b8c5d1; }
+    html[data-theme="dark"] .fc-modal-card { background:#1a2b3d; color:#e8eef5; }
+    html[data-theme="dark"] .fc-modal-card h3, html[data-theme="dark"] .fc-form-label { color:#8ab4d9; }
+    html[data-theme="dark"] .fc-modal-intro, html[data-theme="dark"] .fc-form-footnote { color:#b8c5d1; }
+    html[data-theme="dark"] .fc-modal-card textarea { background:#0f1a26; color:#e8eef5; border-color:rgba(255,255,255,.18); }
+    html[data-theme="dark"] .flashcard-report-item { background:#162536; border-color:rgba(255,255,255,.12); }
+    html[data-theme="dark"] .flashcard-report-content { color:#e8eef5; }
+    html[data-theme="dark"] .flashcard-report-actions button { background:#23374b; color:#e8eef5; border-color:rgba(255,255,255,.15); }
+    html[data-theme="dark"] .flashcard-status.info { background:#23374b; color:#b8c5d1; }
+    html[data-theme="dark"] .flashcard-status.success { background:#1e4d2b; color:#a8e6b8; }
+    html[data-theme="dark"] .flashcard-status.error { background:#4d1e22; color:#f5b7bd; }
+    @media (max-width:700px) { .flashcard-grid { grid-template-columns:1fr; } .flashcards-top { align-items:flex-start; } .flashcards-actions { width:100%; } .flashcards-actions .fc-action-btn { flex:1; } }
+    @media (prefers-reduced-motion:reduce) { .flashcard-inner { transition:none; } }
+
   </style>
 </head>
 <body>
@@ -397,31 +491,31 @@
 <div class="eyebrow">SPC Mock Board · 1st Semester</div>
 <h1>Choose a Subject</h1>
 <p class="subtitle">Built for the SPC 1st Semestral Mock Board</p>
-<p class="desc">Choose a study guide to review the concepts, or start a 100-item practice assessment in AUBF, Clinical Chemistry, or ISBB. New attempts are randomized; unfinished attempts can be resumed with the same order. On iPad or tablet, tap the <strong>✏️ Scratch Pad</strong> button to work out notes with your pen.</p>
+<p class="desc">Open community flashcards for AUBF, Clinical Chemistry, or ISBB, or start a 100-item practice assessment. Create your own cards, edit or remove your contributions, and report cards that may contain errors. New quiz attempts are randomized; unfinished attempts can be resumed with the same order. On iPad or tablet, tap the <strong>✏️ Scratch Pad</strong> button to work out notes with your pen.</p>
 </div>
 <p id="quiz-status" role="status" aria-live="polite" style="display:none; max-width:760px; margin:0 auto 1rem; padding:.8rem 1rem; border-radius:10px; background:#fff4e5; color:#854d0e; font-size:.9rem;"></p>
 <div class="selection-groups">
 <section aria-labelledby="reviewers-heading" class="selection-section">
 <h2 class="selection-section-title" id="reviewers-heading"><span aria-hidden="true">📖</span> Reviewers</h2>
 <div class="reviewer-grid">
-<a class="reviewer-card reviewer-card-featured locked-card" href="#" onclick="showLockedModal(event)">
-<span aria-hidden="true" class="reviewer-card-icon" style="filter: grayscale(1); opacity: 0.5;">📘</span>
-<span class="reviewer-card-title" style="color: #5c7c9e;">AUBF</span>
+<button class="reviewer-card reviewer-card-featured" type="button" data-flashcard-subject="aubf">
+<span aria-hidden="true" class="reviewer-card-icon">📘</span>
+<span class="reviewer-card-title">AUBF</span>
 <span class="reviewer-card-description">Analysis of Urine &amp; Other Body Fluids</span>
-<span class="reviewer-card-badge locked">🔒 Coming Soon</span>
-</a>
-<a class="reviewer-card reviewer-card-featured locked-card" href="#" onclick="showLockedModal(event)">
-<span aria-hidden="true" class="reviewer-card-icon" style="filter: grayscale(1); opacity: 0.5;">📗</span>
-<span class="reviewer-card-title" style="color: #5c7c9e;">Clinical Chemistry</span>
+<span class="reviewer-card-badge">Open Flashcards</span>
+</button>
+<button class="reviewer-card reviewer-card-featured" type="button" data-flashcard-subject="cc">
+<span aria-hidden="true" class="reviewer-card-icon">📗</span>
+<span class="reviewer-card-title">Clinical Chemistry</span>
 <span class="reviewer-card-description">Clinical Chemistry 1 and 2</span>
-<span class="reviewer-card-badge locked">🔒 Coming Soon</span>
-</a>
-<a class="reviewer-card reviewer-card-featured locked-card" href="#" onclick="showLockedModal(event)">
-<span aria-hidden="true" class="reviewer-card-icon" style="filter: grayscale(1); opacity: 0.5;">🩸</span>
-<span class="reviewer-card-title" style="color: #5c7c9e;">ISBB</span>
+<span class="reviewer-card-badge">Open Flashcards</span>
+</button>
+<button class="reviewer-card reviewer-card-featured" type="button" data-flashcard-subject="isbb">
+<span aria-hidden="true" class="reviewer-card-icon">🩸</span>
+<span class="reviewer-card-title">ISBB</span>
 <span class="reviewer-card-description">Immunology, Serology, Blood Banking &amp; Transfusion Medicine</span>
-<span class="reviewer-card-badge locked">🔒 Coming Soon</span>
-</a>
+<span class="reviewer-card-badge">Open Flashcards</span>
+</button>
 </div>
 </section>
 <section aria-labelledby="practice-heading" class="selection-section practice-section">
@@ -429,6 +523,30 @@
 <div class="subject-grid practice-grid" id="subject-grid"></div>
 </section>
 </div>
+</section>
+
+
+<section id="view-flashcards" aria-labelledby="flashcards-title">
+  <div class="flashcards-top">
+    <button class="quiz-back-btn" id="flashcards-back" type="button">← Subjects</button>
+    <div class="flashcards-heading">
+      <div class="selection-section-title" style="border:0;margin:0;padding:0;" id="flashcards-title">Flashcards</div>
+      <p id="flashcards-subtitle">Tap a card to flip it and reveal the back.</p>
+    </div>
+    <div class="flashcards-actions">
+      <button class="fc-action-btn primary" id="add-flashcard-btn" type="button">＋ Add Flashcard</button>
+      <button class="fc-action-btn secondary" id="admin-reports-btn" type="button" style="display:none;">Reports Inbox <span id="admin-pending-count"></span></button>
+    </div>
+  </div>
+  <p id="flashcard-status" class="flashcard-status" role="status" aria-live="polite" style="display:none;"></p>
+  <div class="flashcard-instructions">Each card shows its <strong>FRONT</strong> first. Tap or click it to reveal the <strong>BACK</strong>. Use <strong>Add Flashcard</strong> to contribute a card to this subject.</div>
+  <div id="flashcard-grid" class="flashcard-grid" aria-live="polite"></div>
+  <div id="flashcard-empty" class="flashcard-empty" style="display:none;">
+    <div class="flashcard-empty-icon">📚</div>
+    <h3>No flashcards yet</h3>
+    <p>Be the first to contribute a flashcard for this subject.</p>
+    <button class="fc-action-btn primary" type="button" id="empty-add-flashcard">＋ Add the First Flashcard</button>
+  </div>
 </section>
 
 <!-- Hidden quiz view, just in case -->
@@ -487,6 +605,71 @@
 <p>© 2026 MLS Crash Course by RF. All rights reserved.</p>
 <p><a href="index.html">Home</a> · <a href="courses.html">Courses</a> · <a href="community.html">Community</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a></p>
 </footer>
+
+
+<!-- Create/edit community flashcard modal -->
+<div class="fc-modal-overlay" id="flashcard-form-modal" style="display:none;" aria-hidden="true">
+  <div class="fc-modal-card" role="dialog" aria-modal="true" aria-labelledby="flashcard-form-title">
+    <button class="fc-modal-x" type="button" data-close-fc-modal="flashcard-form-modal" aria-label="Close">×</button>
+    <div class="fc-modal-kicker">COMMUNITY FLASHCARDS</div>
+    <h3 id="flashcard-form-title">Add a Flashcard</h3>
+    <p class="fc-modal-intro">Write the prompt on the front and the answer on the back. Your username will appear on the card.</p>
+    <form id="flashcard-form">
+      <label class="fc-form-label" for="flashcard-front">FRONT — Question or prompt</label>
+      <textarea id="flashcard-front" maxlength="2000" rows="3" placeholder="Example: What is the normal urine pH range?" required></textarea>
+      <label class="fc-form-label" for="flashcard-back">BACK — Answer or explanation</label>
+      <textarea id="flashcard-back" maxlength="3000" rows="4" placeholder="Example: Approximately 4.5–8.0; commonly around 6.0." required></textarea>
+      <div class="fc-form-footnote">Subject: <strong id="flashcard-form-subject"></strong></div>
+      <div class="fc-modal-actions">
+        <button class="fc-action-btn secondary" type="button" data-close-fc-modal="flashcard-form-modal">Cancel</button>
+        <button class="fc-action-btn primary" id="flashcard-save-btn" type="submit">Save Flashcard</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Report flashcard modal -->
+<div class="fc-modal-overlay" id="flashcard-report-modal" style="display:none;" aria-hidden="true">
+  <div class="fc-modal-card" role="dialog" aria-modal="true" aria-labelledby="flashcard-report-title">
+    <button class="fc-modal-x" type="button" data-close-fc-modal="flashcard-report-modal" aria-label="Close">×</button>
+    <div class="fc-modal-kicker">CONTENT REPORT</div>
+    <h3 id="flashcard-report-title">Report this flashcard</h3>
+    <p class="fc-modal-intro">Describe the inaccurate information, error, or concern. Your report will be sent to the administrator's private Reports Inbox.</p>
+    <form id="flashcard-report-form">
+      <label class="fc-form-label" for="flashcard-report-issue">What is the problem?</label>
+      <textarea id="flashcard-report-issue" maxlength="2000" rows="5" placeholder="Explain what appears to be incorrect and, when possible, what should be corrected." required></textarea>
+      <div class="fc-modal-actions">
+        <button class="fc-action-btn secondary" type="button" data-close-fc-modal="flashcard-report-modal">Cancel</button>
+        <button class="fc-action-btn danger" id="flashcard-report-submit" type="submit">Submit Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Admin-only reports inbox -->
+<div class="fc-modal-overlay" id="flashcard-reports-modal" style="display:none;" aria-hidden="true">
+  <div class="fc-modal-card fc-reports-modal-card" role="dialog" aria-modal="true" aria-labelledby="flashcard-reports-title">
+    <button class="fc-modal-x" type="button" data-close-fc-modal="flashcard-reports-modal" aria-label="Close">×</button>
+    <div class="fc-modal-kicker">ADMINISTRATION</div>
+    <h3 id="flashcard-reports-title">Flashcard Reports Inbox</h3>
+    <p class="fc-modal-intro">Reports submitted by users are collected here for review.</p>
+    <div id="flashcard-reports-list" class="flashcard-reports-list"></div>
+  </div>
+</div>
+
+<!-- Sign-in required modal -->
+<div class="fc-modal-overlay" id="flashcard-auth-modal" style="display:none;" aria-hidden="true">
+  <div class="fc-modal-card" role="dialog" aria-modal="true" aria-labelledby="flashcard-auth-title">
+    <button class="fc-modal-x" type="button" data-close-fc-modal="flashcard-auth-modal" aria-label="Close">×</button>
+    <div class="fc-modal-kicker">ACCOUNT REQUIRED</div>
+    <h3 id="flashcard-auth-title">Sign in to continue</h3>
+    <p class="fc-modal-intro">Please sign in to add, edit, delete, or report community flashcards. You can still browse and study existing cards without signing in.</p>
+    <div class="fc-modal-actions">
+      <button class="fc-action-btn secondary" type="button" data-close-fc-modal="flashcard-auth-modal">Not now</button>
+      <a class="fc-action-btn primary" href="signup.html">Get Access / Sign In</a>
+    </div>
+  </div>
+</div>
 
 <!-- Coming Soon Modal -->
 <div class="modal-overlay" id="locked-modal" style="display:none;">
@@ -548,11 +731,15 @@
   }
   function showSelectView() {
     quizView.style.display = 'none';
+    const flashcardsView = $('view-flashcards');
+    if (flashcardsView) flashcardsView.style.display = 'none';
     selectView.style.display = '';
     clearStatus();
   }
   function showQuizView() {
     selectView.style.display = 'none';
+    const flashcardsView = $('view-flashcards');
+    if (flashcardsView) flashcardsView.style.display = 'none';
     quizView.style.display = 'block';
   }
 
@@ -654,6 +841,385 @@
     updateTimer();
     saveAttempt();
   }
+
+
+  // ---------------------------------------------------------------------------
+  // Community flashcards: public read, authenticated contribution, owner edits,
+  // owner/admin deletes, and admin-only report inbox. RLS remains authoritative.
+  // ---------------------------------------------------------------------------
+  const FLASHCARD_SUBJECTS = {
+    aubf: { name: 'AUBF', full: 'Analysis of Urine & Other Body Fluids', icon: '📘' },
+    cc: { name: 'Clinical Chemistry', full: 'Clinical Chemistry 1 and 2', icon: '📗' },
+    isbb: { name: 'ISBB', full: 'Immunology, Serology, Blood Banking & Transfusion Medicine', icon: '🩸' }
+  };
+  const flashcardState = {
+    subject: null,
+    cards: [],
+    user: null,
+    isAdmin: false,
+    editingCard: null,
+    reportingCard: null
+  };
+
+  function showFlashcardStatus(message, kind = 'info') {
+    const el = $('flashcard-status');
+    el.textContent = message;
+    el.className = `flashcard-status ${kind}`;
+    el.style.display = 'block';
+  }
+  function clearFlashcardStatus() {
+    const el = $('flashcard-status');
+    el.textContent = '';
+    el.style.display = 'none';
+    el.className = 'flashcard-status';
+  }
+  function openFlashcardModal(id) {
+    const el = $(id);
+    if (!el) return;
+    el.style.display = 'flex';
+    el.setAttribute('aria-hidden', 'false');
+  }
+  function closeFlashcardModal(id) {
+    const el = $(id);
+    if (!el) return;
+    el.style.display = 'none';
+    el.setAttribute('aria-hidden', 'true');
+  }
+  function openFlashcardAuthModal() {
+    openFlashcardModal('flashcard-auth-modal');
+  }
+  async function refreshFlashcardIdentity() {
+    const client = window.supabaseClient;
+    flashcardState.user = null;
+    flashcardState.isAdmin = false;
+    if (!client?.auth?.getUser) return;
+    try {
+      const { data, error } = await client.auth.getUser();
+      if (error) throw error;
+      flashcardState.user = data?.user || null;
+      if (flashcardState.user) {
+        const { data: adminResult, error: adminError } = await client.rpc('is_spcmockboard_admin');
+        if (!adminError) flashcardState.isAdmin = adminResult === true;
+      }
+    } catch (error) {
+      console.warn('Could not resolve flashcard user:', error);
+    }
+    $('admin-reports-btn').style.display = flashcardState.isAdmin ? 'inline-flex' : 'none';
+  }
+  function requireFlashcardLogin() {
+    if (flashcardState.user) return true;
+    openFlashcardAuthModal();
+    return false;
+  }
+  function flashcardCurrentUsername() {
+    const user = flashcardState.user;
+    const meta = user?.user_metadata || {};
+    return meta.username || meta.display_name || meta.full_name || user?.email?.split('@')[0] || 'Member';
+  }
+  function closeAllFlashcardModals() {
+    ['flashcard-form-modal', 'flashcard-report-modal', 'flashcard-reports-modal', 'flashcard-auth-modal']
+      .forEach(closeFlashcardModal);
+  }
+
+  async function openFlashcards(subject) {
+    if (!FLASHCARD_SUBJECTS[subject]) return;
+    if (!window.supabaseClient || typeof window.supabaseClient.from !== 'function') {
+      showStatus('Supabase is not initialized. Check config.js and window.supabaseClient.', 'error');
+      return;
+    }
+    flashcardState.subject = subject;
+    selectView.style.display = 'none';
+    quizView.style.display = 'none';
+    $('view-flashcards').style.display = 'block';
+    $('flashcards-title').textContent = `${FLASHCARD_SUBJECTS[subject].name} Flashcards`;
+    $('flashcards-subtitle').textContent = FLASHCARD_SUBJECTS[subject].full;
+    $('flashcard-grid').innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#718096;padding:2rem;">Loading flashcards…</p>';
+    $('flashcard-empty').style.display = 'none';
+    clearFlashcardStatus();
+    await refreshFlashcardIdentity();
+    await loadFlashcards(subject);
+  }
+
+  async function loadFlashcards(subject = flashcardState.subject) {
+    if (!subject) return;
+    const { data, error } = await window.supabaseClient
+      .from('spcmockboard_flashcards')
+      .select('id, subject, front, back, created_by, creator_username, created_at, updated_at')
+      .eq('subject', subject)
+      .order('created_at', { ascending: false });
+    if (error) {
+      console.error('Flashcard loading failed:', error);
+      $('flashcard-grid').innerHTML = '';
+      $('flashcard-empty').style.display = 'none';
+      showFlashcardStatus(`Unable to load flashcards: ${error.message}. Run spcmockboard_flashcards.sql and confirm the public read policy.`, 'error');
+      return;
+    }
+    flashcardState.cards = Array.isArray(data) ? data : [];
+    renderFlashcards();
+    if (flashcardState.isAdmin) refreshAdminPendingCount();
+  }
+
+  function renderFlashcards() {
+    const grid = $('flashcard-grid');
+    grid.innerHTML = '';
+    $('flashcard-empty').style.display = flashcardState.cards.length ? 'none' : 'block';
+    if (!flashcardState.cards.length) return;
+
+    flashcardState.cards.forEach(cardData => {
+      const isOwner = !!flashcardState.user && cardData.created_by === flashcardState.user.id;
+      const canDelete = isOwner || flashcardState.isAdmin;
+      const card = document.createElement('article');
+      card.className = 'community-flashcard';
+      card.dataset.cardId = cardData.id;
+      card.innerHTML = `
+        <div class="flashcard-flip-area" role="button" tabindex="0" aria-label="Flashcard front. Activate to reveal the back.">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <span class="flashcard-side-label">FRONT</span>
+              <div class="flashcard-face-text"></div>
+              <span class="flashcard-tap-hint">Tap to reveal the back ↻</span>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <span class="flashcard-side-label">BACK</span>
+              <div class="flashcard-face-text"></div>
+              <span class="flashcard-tap-hint">Tap to return to the front ↻</span>
+            </div>
+          </div>
+        </div>
+        <div class="flashcard-footer">
+          <button class="flashcard-report-btn" type="button" title="Report an error or misinformation" aria-label="Report this flashcard">⚠</button>
+          <div class="flashcard-footer-right">
+            ${isOwner ? '<button class="flashcard-owner-action edit" type="button">Edit</button>' : ''}
+            ${canDelete ? '<button class="flashcard-owner-action delete" type="button">Delete</button>' : ''}
+            <span class="flashcard-author" title="Card contributor">${esc(cardData.creator_username || 'Member')}</span>
+          </div>
+        </div>`;
+      const faces = card.querySelectorAll('.flashcard-face-text');
+      faces[0].textContent = cardData.front;
+      faces[1].textContent = cardData.back;
+
+      const flipArea = card.querySelector('.flashcard-flip-area');
+      const toggleFlip = () => {
+        card.classList.toggle('is-flipped');
+        flipArea.setAttribute('aria-label', card.classList.contains('is-flipped')
+          ? 'Flashcard back. Activate to return to the front.'
+          : 'Flashcard front. Activate to reveal the back.');
+      };
+      flipArea.addEventListener('click', toggleFlip);
+      flipArea.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleFlip(); }
+      });
+      card.querySelector('.flashcard-report-btn').addEventListener('click', event => {
+        event.stopPropagation();
+        openReportModal(cardData);
+      });
+      const editButton = card.querySelector('.flashcard-owner-action.edit');
+      if (editButton) editButton.addEventListener('click', event => {
+        event.stopPropagation(); openFlashcardEditor(cardData);
+      });
+      const deleteButton = card.querySelector('.flashcard-owner-action.delete');
+      if (deleteButton) deleteButton.addEventListener('click', event => {
+        event.stopPropagation(); deleteFlashcard(cardData);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function openFlashcardEditor(cardData = null) {
+    if (!requireFlashcardLogin()) return;
+    if (cardData && cardData.created_by !== flashcardState.user.id) {
+      showFlashcardStatus('You can edit only flashcards that you created. Administrators can delete other users’ cards but cannot edit them.', 'error');
+      return;
+    }
+    flashcardState.editingCard = cardData;
+    $('flashcard-form-title').textContent = cardData ? 'Edit Your Flashcard' : 'Add a Flashcard';
+    $('flashcard-form-subject').textContent = FLASHCARD_SUBJECTS[flashcardState.subject].name;
+    $('flashcard-front').value = cardData?.front || '';
+    $('flashcard-back').value = cardData?.back || '';
+    $('flashcard-save-btn').textContent = cardData ? 'Save Changes' : 'Save Flashcard';
+    openFlashcardModal('flashcard-form-modal');
+    setTimeout(() => $('flashcard-front').focus(), 0);
+  }
+
+  async function saveFlashcard(event) {
+    event.preventDefault();
+    if (!requireFlashcardLogin()) return;
+    const front = $('flashcard-front').value.trim();
+    const back = $('flashcard-back').value.trim();
+    if (!front || !back) { showFlashcardStatus('Both the front and back are required.', 'error'); return; }
+    const saveButton = $('flashcard-save-btn');
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving…';
+    try {
+      let result;
+      if (flashcardState.editingCard) {
+        result = await window.supabaseClient.from('spcmockboard_flashcards')
+          .update({ front, back })
+          .eq('id', flashcardState.editingCard.id)
+          .eq('created_by', flashcardState.user.id);
+      } else {
+        result = await window.supabaseClient.from('spcmockboard_flashcards')
+          .insert({ subject: flashcardState.subject, front, back });
+      }
+      if (result.error) throw result.error;
+      closeFlashcardModal('flashcard-form-modal');
+      flashcardState.editingCard = null;
+      $('flashcard-form').reset();
+      showFlashcardStatus('Flashcard saved successfully.', 'success');
+      await loadFlashcards();
+    } catch (error) {
+      console.error('Flashcard save failed:', error);
+      showFlashcardStatus(`Unable to save this flashcard: ${error.message || error}`, 'error');
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = flashcardState.editingCard ? 'Save Changes' : 'Save Flashcard';
+    }
+  }
+
+  async function deleteFlashcard(cardData) {
+    if (!requireFlashcardLogin()) return;
+    const isOwner = cardData.created_by === flashcardState.user.id;
+    if (!isOwner && !flashcardState.isAdmin) {
+      showFlashcardStatus('You do not have permission to delete this card.', 'error');
+      return;
+    }
+    const who = isOwner ? 'your flashcard' : 'this flashcard from another contributor';
+    if (!window.confirm(`Delete ${who}? This action cannot be undone.`)) return;
+    const { error } = await window.supabaseClient.from('spcmockboard_flashcards').delete().eq('id', cardData.id);
+    if (error) {
+      console.error('Flashcard delete failed:', error);
+      showFlashcardStatus(`Unable to delete this flashcard: ${error.message || error}`, 'error');
+      return;
+    }
+    showFlashcardStatus('Flashcard deleted.', 'success');
+    await loadFlashcards();
+  }
+
+  function openReportModal(cardData) {
+    if (!requireFlashcardLogin()) return;
+    flashcardState.reportingCard = cardData;
+    $('flashcard-report-issue').value = '';
+    openFlashcardModal('flashcard-report-modal');
+    setTimeout(() => $('flashcard-report-issue').focus(), 0);
+  }
+
+  async function submitFlashcardReport(event) {
+    event.preventDefault();
+    if (!requireFlashcardLogin() || !flashcardState.reportingCard) return;
+    const issue = $('flashcard-report-issue').value.trim();
+    if (issue.length < 8) {
+      $('flashcard-report-issue').focus();
+      showFlashcardStatus('Please provide a little more detail so the administrator can investigate.', 'error');
+      return;
+    }
+    const button = $('flashcard-report-submit');
+    button.disabled = true; button.textContent = 'Sending…';
+    try {
+      const { error } = await window.supabaseClient.from('spcmockboard_flashcard_reports').insert({
+        flashcard_id: flashcardState.reportingCard.id,
+        issue
+      });
+      if (error) throw error;
+      closeFlashcardModal('flashcard-report-modal');
+      flashcardState.reportingCard = null;
+      $('flashcard-report-form').reset();
+      showFlashcardStatus('Thank you. Your report has been sent to the administrator’s private Reports Inbox.', 'success');
+      if (flashcardState.isAdmin) refreshAdminPendingCount();
+    } catch (error) {
+      console.error('Flashcard report failed:', error);
+      showFlashcardStatus(`Unable to submit your report: ${error.message || error}. Confirm that the flashcard report SQL setup has been run.`, 'error');
+    } finally {
+      button.disabled = false; button.textContent = 'Submit Report';
+    }
+  }
+
+  async function refreshAdminPendingCount() {
+    if (!flashcardState.isAdmin) return;
+    const { count, error } = await window.supabaseClient.from('spcmockboard_flashcard_reports')
+      .select('id', { count: 'exact', head: true }).eq('status', 'pending');
+    if (error) { console.warn('Could not load pending flashcard report count:', error); return; }
+    $('admin-pending-count').textContent = count ? `(${count})` : '';
+  }
+
+  async function openFlashcardReportsInbox() {
+    if (!flashcardState.isAdmin) return;
+    const list = $('flashcard-reports-list');
+    list.innerHTML = '<p style="color:#718096;padding:1rem;">Loading reports…</p>';
+    openFlashcardModal('flashcard-reports-modal');
+    try {
+      const { data: reports, error } = await window.supabaseClient.from('spcmockboard_flashcard_reports')
+        .select('id, flashcard_id, reporter_username, issue, status, created_at')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      if (!reports?.length) {
+        list.innerHTML = '<p style="color:#718096;padding:1.2rem;text-align:center;">There are no flashcard reports yet.</p>';
+        return;
+      }
+      const cardIds = [...new Set(reports.map(r => r.flashcard_id))];
+      const { data: cards, error: cardError } = await window.supabaseClient.from('spcmockboard_flashcards')
+        .select('id, subject, front, back, creator_username').in('id', cardIds);
+      if (cardError) throw cardError;
+      const cardMap = new Map((cards || []).map(c => [String(c.id), c]));
+      list.innerHTML = '';
+      reports.forEach(report => {
+        const linkedCard = cardMap.get(String(report.flashcard_id));
+        const item = document.createElement('article');
+        item.className = 'flashcard-report-item';
+        item.innerHTML = `
+          <div class="flashcard-report-top">
+            <strong>Report #${report.id} · ${esc(FLASHCARD_SUBJECTS[linkedCard?.subject]?.name || 'Card removed')}</strong>
+            <span class="flashcard-report-status">${esc(report.status)}</span>
+          </div>
+          <div class="flashcard-report-content"><strong>Reported card:</strong> ${esc(linkedCard?.front || 'The reported card is no longer available.')}
+<strong>Issue:</strong> ${esc(report.issue)}</div>
+          <div class="flashcard-report-meta">Submitted by ${esc(report.reporter_username || 'Member')} · ${new Date(report.created_at).toLocaleString()}</div>
+          <div class="flashcard-report-meta">Card contributor: ${esc(linkedCard?.creator_username || 'Unavailable')}</div>
+          <div class="flashcard-report-actions">
+            <button type="button" data-report-status="reviewed" data-report-id="${report.id}">Mark reviewed</button>
+            <button type="button" data-report-status="resolved" data-report-id="${report.id}">Mark resolved</button>
+            <button type="button" data-report-status="pending" data-report-id="${report.id}">Reopen</button>
+          </div>`;
+        item.querySelectorAll('[data-report-status]').forEach(button => button.addEventListener('click', async () => {
+          const { error: updateError } = await window.supabaseClient.from('spcmockboard_flashcard_reports')
+            .update({ status: button.dataset.reportStatus }).eq('id', Number(button.dataset.reportId));
+          if (updateError) { showFlashcardStatus(`Unable to update report: ${updateError.message}`, 'error'); return; }
+          await openFlashcardReportsInbox();
+          refreshAdminPendingCount();
+        }));
+        list.appendChild(item);
+      });
+    } catch (error) {
+      console.error('Reports inbox failed:', error);
+      list.innerHTML = `<p style="color:#b42318;padding:1rem;">Unable to load reports: ${esc(error.message || error)}. Confirm you are registered as an admin and have run the flashcard SQL setup.</p>`;
+    }
+  }
+
+  // Bind subject cards, modal controls, and flashcard forms.
+  document.querySelectorAll('[data-flashcard-subject]').forEach(button => {
+    button.addEventListener('click', () => openFlashcards(button.dataset.flashcardSubject));
+  });
+  $('flashcards-back').addEventListener('click', () => {
+    closeAllFlashcardModals();
+    $('view-flashcards').style.display = 'none';
+    showSelectView();
+  });
+  $('add-flashcard-btn').addEventListener('click', () => openFlashcardEditor());
+  $('empty-add-flashcard').addEventListener('click', () => openFlashcardEditor());
+  $('admin-reports-btn').addEventListener('click', openFlashcardReportsInbox);
+  $('flashcard-form').addEventListener('submit', saveFlashcard);
+  $('flashcard-report-form').addEventListener('submit', submitFlashcardReport);
+  document.querySelectorAll('[data-close-fc-modal]').forEach(button => {
+    button.addEventListener('click', () => closeFlashcardModal(button.dataset.closeFcModal));
+  });
+  document.querySelectorAll('.fc-modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay) closeFlashcardModal(overlay.id);
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeAllFlashcardModals();
+  });
+
 
   function renderSubjects() {
     const grid = $('subject-grid');
