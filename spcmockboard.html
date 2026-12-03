@@ -375,28 +375,34 @@
     .flashcard-status.success { display:block; background:#e7f5eb; color:#17643a; }
     .flashcard-status.error { display:block; background:#fdecea; color:#842029; }
     .flashcard-instructions { color:#5c7c9e; font-size:.86rem; margin:.7rem 0 1.1rem; padding:.7rem .9rem; background:rgba(232,240,248,.65); border-radius:10px; }
-    .flashcard-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
-    .community-flashcard { min-width:0; display:flex; flex-direction:column; padding:.85rem; background:#fff; border:1px solid rgba(30,59,90,.12); border-radius:18px; box-shadow:0 7px 20px rgba(30,59,90,.045); }
-    .flashcard-flip-area { min-height:250px; perspective:1100px; cursor:pointer; outline:none; }
-    .flashcard-flip-area:focus-visible { outline:2px solid #5c7c9e; outline-offset:4px; border-radius:14px; }
-    .flashcard-inner { width:100%; min-height:250px; position:relative; transform-style:preserve-3d; transition:transform .48s cubic-bezier(.2,.7,.2,1); }
+    /* Single-card study layout: the card face itself is the entire card surface. */
+    .flashcard-grid { display:flex; justify-content:center; align-items:center; width:100%; gap:0; }
+    .community-flashcard { width:min(100%,760px); min-width:0; position:relative; padding:0; margin:0 auto; background:transparent; border:0; border-radius:22px; box-shadow:none; }
+    .flashcard-flip-area { height:clamp(340px,46vw,450px); perspective:1100px; cursor:pointer; outline:none; border-radius:22px; }
+    .flashcard-flip-area:focus-visible { outline:2px solid #5c7c9e; outline-offset:4px; }
+    .flashcard-inner { width:100%; height:100%; min-height:340px; position:relative; transform-style:preserve-3d; transition:transform .48s cubic-bezier(.2,.7,.2,1); border-radius:22px; box-shadow:0 12px 32px rgba(30,59,90,.09); }
     .community-flashcard.is-flipped .flashcard-inner { transform:rotateY(180deg); }
-    .flashcard-face { position:absolute; inset:0; min-height:250px; padding:1.2rem; border-radius:14px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; overflow-wrap:anywhere; white-space:pre-wrap; }
-    .flashcard-front { background:linear-gradient(145deg,#f0f5fa,#e6eef6); border:1px solid rgba(30,59,90,.09); }
-    .flashcard-back { background:linear-gradient(145deg,#1e3b5a,#294d70); color:#fff; transform:rotateY(180deg); }
-    .flashcard-side-label { position:absolute; top:.85rem; left:1rem; font-size:.65rem; font-weight:800; letter-spacing:.16em; opacity:.65; }
-    .flashcard-back .flashcard-side-label { color:#fff; }
-    .flashcard-face-text { font-size:1.06rem; line-height:1.58; font-weight:500; width:100%; }
+    .flashcard-face { position:absolute; inset:0; height:100%; min-height:340px; padding:2rem 2rem 4.4rem; border-radius:22px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .flashcard-front { background:linear-gradient(145deg,#f0f5fa,#e6eef6); }
+    .flashcard-back { background:linear-gradient(145deg,#2a4769,#35577b); color:#fff; transform:rotateY(180deg); }
+    .flashcard-face-text { font-size:1.12rem; line-height:1.65; font-weight:500; width:100%; }
     .flashcard-back .flashcard-face-text { color:#fff; }
-    .flashcard-tap-hint { position:absolute; bottom:.8rem; font-size:.68rem; opacity:.55; }
-    .flashcard-footer { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:30px; padding:.5rem .1rem 0; }
-    .flashcard-report-btn { width:25px; height:25px; display:inline-grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#b54747; opacity:.46; font-size:1rem; line-height:1; cursor:pointer; padding:0; transition:opacity .15s,background .15s; }
-    .flashcard-report-btn:hover,.flashcard-report-btn:focus-visible { opacity:1; background:#fff0f0; outline:none; }
-    .flashcard-footer-right { display:flex; align-items:center; justify-content:flex-end; gap:.45rem; min-width:0; }
-    .flashcard-owner-action { border:0; background:transparent; color:#718096; font:500 .68rem 'Inter',sans-serif; cursor:pointer; padding:.18rem .25rem; opacity:.62; }
+    .flashcard-tap-hint { position:absolute; bottom:3.25rem; font-size:.68rem; opacity:.52; }
+    .flashcard-footer { position:absolute; z-index:5; left:1.15rem; right:1.15rem; bottom:.85rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:28px; padding:0 .2rem; }
+    .flashcard-report-btn { width:25px; height:25px; display:inline-grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#b54747; opacity:.43; font-size:1rem; line-height:1; cursor:pointer; padding:0; transition:opacity .15s,background .15s; }
+    .flashcard-report-btn:hover,.flashcard-report-btn:focus-visible { opacity:1; background:rgba(255,255,255,.55); outline:none; }
+    .flashcard-footer-right { display:flex; align-items:center; justify-content:flex-end; gap:.5rem; min-width:0; }
+    .flashcard-owner-action { border:0; background:transparent; color:#52677d; font:500 .68rem 'Inter',sans-serif; cursor:pointer; padding:.18rem .25rem; opacity:.62; }
     .flashcard-owner-action:hover { color:#1e3b5a; opacity:1; text-decoration:underline; }
     .flashcard-owner-action.delete:hover { color:#b42318; }
-    .flashcard-author { color:#7b8794; font-size:.68rem; max-width:135px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; }
+    .flashcard-author { color:#52677d; font-size:.68rem; font-weight:600; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; opacity:.72; }
+    .community-flashcard.is-flipped .flashcard-footer-right .flashcard-owner-action,
+    .community-flashcard.is-flipped .flashcard-author { color:rgba(255,255,255,.78); }
+    .community-flashcard.is-flipped .flashcard-owner-action:hover { color:#fff; }
+    .community-flashcard.is-flipped .flashcard-report-btn { color:#ffd0d0; }
+    .flashcard-pager { display:flex; align-items:center; justify-content:center; gap:1rem; max-width:760px; margin:1rem auto 1.5rem; }
+    .flashcard-pager-count { min-width:90px; text-align:center; color:#718096; font-size:.78rem; font-weight:600; font-variant-numeric:tabular-nums; }
+    .flashcard-pager button:disabled { opacity:.38; cursor:not-allowed; transform:none; }
     .flashcard-empty { text-align:center; background:#fff; border:1px dashed rgba(30,59,90,.2); border-radius:18px; padding:2.5rem 1rem; margin-top:.4rem; }
     .flashcard-empty-icon { font-size:2.4rem; margin-bottom:.5rem; }
     .flashcard-empty h3 { color:#1e3b5a; font-family:'Playfair Display',serif; font-size:1.25rem; margin-bottom:.25rem; }
@@ -426,9 +432,9 @@
     html[data-theme="dark"] .flashcards-heading #flashcards-title { color:#8ab4d9; }
     html[data-theme="dark"] .flashcards-heading p, html[data-theme="dark"] .flashcard-instructions { color:#b8c5d1; }
     html[data-theme="dark"] .flashcard-instructions { background:#1a2b3d; }
-    html[data-theme="dark"] .community-flashcard { background:#1a2b3d; border-color:rgba(255,255,255,.1); }
-    html[data-theme="dark"] .flashcard-front { background:linear-gradient(145deg,#23374b,#1a2b3d); border-color:rgba(255,255,255,.08); }
+    html[data-theme="dark"] .flashcard-front { background:linear-gradient(145deg,#23374b,#1a2b3d); }
     html[data-theme="dark"] .flashcard-front .flashcard-face-text { color:#e8eef5; }
+    html[data-theme="dark"] .flashcard-pager-count { color:#aebdcb; }
     html[data-theme="dark"] .flashcard-report-btn { color:#f08a8a; }
     html[data-theme="dark"] .flashcard-report-btn:hover { background:#4d1e22; }
     html[data-theme="dark"] .flashcard-owner-action { color:#9eafbf; }
@@ -446,7 +452,16 @@
     html[data-theme="dark"] .flashcard-status.info { background:#23374b; color:#b8c5d1; }
     html[data-theme="dark"] .flashcard-status.success { background:#1e4d2b; color:#a8e6b8; }
     html[data-theme="dark"] .flashcard-status.error { background:#4d1e22; color:#f5b7bd; }
-    @media (max-width:700px) { .flashcard-grid { grid-template-columns:1fr; } .flashcards-top { align-items:flex-start; } .flashcards-actions { width:100%; } .flashcards-actions .fc-action-btn { flex:1; } }
+    @media (max-width:700px) {
+      .flashcards-top { align-items:flex-start; }
+      .flashcards-actions { width:100%; }
+      .flashcards-actions .fc-action-btn { flex:1; }
+      .flashcard-flip-area { height:clamp(320px,90vw,410px); }
+      .flashcard-face { min-height:320px; padding:1.4rem 1.25rem 4.25rem; }
+      .flashcard-inner { min-height:320px; }
+      .flashcard-footer { left:.8rem; right:.8rem; bottom:.7rem; }
+      .flashcard-pager { gap:.55rem; }
+    }
     @media (prefers-reduced-motion:reduce) { .flashcard-inner { transition:none; } }
 
   </style>
@@ -539,8 +554,13 @@
     </div>
   </div>
   <p id="flashcard-status" class="flashcard-status" role="status" aria-live="polite" style="display:none;"></p>
-  <div class="flashcard-instructions">Each card shows its <strong>FRONT</strong> first. Tap or click it to reveal the <strong>BACK</strong>. Use <strong>Add Flashcard</strong> to contribute a card to this subject.</div>
+  <div class="flashcard-instructions">Use <strong>Add Flashcard</strong> to contribute a card to this subject.</div>
   <div id="flashcard-grid" class="flashcard-grid" aria-live="polite"></div>
+  <div class="flashcard-pager" id="flashcard-pager" style="display:none;" aria-label="Flashcard navigation">
+    <button class="fc-action-btn secondary" id="flashcard-prev" type="button">← Previous</button>
+    <span class="flashcard-pager-count" id="flashcard-pager-count">1 of 1</span>
+    <button class="fc-action-btn secondary" id="flashcard-next" type="button">Next →</button>
+  </div>
   <div id="flashcard-empty" class="flashcard-empty" style="display:none;">
     <div class="flashcard-empty-icon">📚</div>
     <h3>No flashcards yet</h3>
@@ -858,7 +878,8 @@
     user: null,
     isAdmin: false,
     editingCard: null,
-    reportingCard: null
+    reportingCard: null,
+    currentIndex: 0
   };
 
   function showFlashcardStatus(message, kind = 'info') {
@@ -911,10 +932,18 @@
     openFlashcardAuthModal();
     return false;
   }
+  function rawFlashcardUsername(value) {
+    const clean = String(value || '').trim().replace(/^@+/, '').replace(/\s+/g, '');
+    return clean || 'member';
+  }
+  function formatFlashcardHandle(value) {
+    return `@${rawFlashcardUsername(value)}`;
+  }
   function flashcardCurrentUsername() {
-    const user = flashcardState.user;
-    const meta = user?.user_metadata || {};
-    return meta.username || meta.display_name || meta.full_name || user?.email?.split('@')[0] || 'Member';
+    const meta = flashcardState.user?.user_metadata || {};
+    return rawFlashcardUsername(
+      meta.username || meta.user_name || meta.preferred_username || meta.handle || meta.user_handle
+    );
   }
   function closeAllFlashcardModals() {
     ['flashcard-form-modal', 'flashcard-report-modal', 'flashcard-reports-modal', 'flashcard-auth-modal']
@@ -954,75 +983,86 @@
       showFlashcardStatus(`Unable to load flashcards: ${error.message}. Run spcmockboard_flashcards.sql and confirm the public read policy.`, 'error');
       return;
     }
+    const previouslyDisplayedId = flashcardState.cards[flashcardState.currentIndex]?.id;
     flashcardState.cards = Array.isArray(data) ? data : [];
+    if (previouslyDisplayedId != null) {
+      const preservedIndex = flashcardState.cards.findIndex(card => String(card.id) === String(previouslyDisplayedId));
+      if (preservedIndex >= 0) flashcardState.currentIndex = preservedIndex;
+    }
+    flashcardState.currentIndex = Math.max(0, Math.min(flashcardState.currentIndex, flashcardState.cards.length - 1));
     renderFlashcards();
     if (flashcardState.isAdmin) refreshAdminPendingCount();
   }
 
   function renderFlashcards() {
-    const grid = $('flashcard-grid');
-    grid.innerHTML = '';
-    $('flashcard-empty').style.display = flashcardState.cards.length ? 'none' : 'block';
-    if (!flashcardState.cards.length) return;
+    const stage = $('flashcard-grid');
+    const pager = $('flashcard-pager');
+    stage.innerHTML = '';
+    const total = flashcardState.cards.length;
+    $('flashcard-empty').style.display = total ? 'none' : 'block';
+    pager.style.display = total ? 'flex' : 'none';
+    if (!total) return;
 
-    flashcardState.cards.forEach(cardData => {
-      const isOwner = !!flashcardState.user && cardData.created_by === flashcardState.user.id;
-      const canDelete = isOwner || flashcardState.isAdmin;
-      const card = document.createElement('article');
-      card.className = 'community-flashcard';
-      card.dataset.cardId = cardData.id;
-      card.innerHTML = `
-        <div class="flashcard-flip-area" role="button" tabindex="0" aria-label="Flashcard front. Activate to reveal the back.">
-          <div class="flashcard-inner">
-            <div class="flashcard-face flashcard-front">
-              <span class="flashcard-side-label">FRONT</span>
-              <div class="flashcard-face-text"></div>
-              <span class="flashcard-tap-hint">Tap to reveal the back ↻</span>
-            </div>
-            <div class="flashcard-face flashcard-back">
-              <span class="flashcard-side-label">BACK</span>
-              <div class="flashcard-face-text"></div>
-              <span class="flashcard-tap-hint">Tap to return to the front ↻</span>
-            </div>
+    flashcardState.currentIndex = Math.max(0, Math.min(flashcardState.currentIndex, total - 1));
+    const cardData = flashcardState.cards[flashcardState.currentIndex];
+    const isOwner = !!flashcardState.user && cardData.created_by === flashcardState.user.id;
+    const canDelete = isOwner || flashcardState.isAdmin;
+    const card = document.createElement('article');
+    card.className = 'community-flashcard';
+    card.dataset.cardId = cardData.id;
+    card.innerHTML = `
+      <div class="flashcard-flip-area" role="button" tabindex="0" aria-label="Flashcard. Activate to reveal the answer.">
+        <div class="flashcard-inner">
+          <div class="flashcard-face flashcard-front">
+            <div class="flashcard-face-text"></div>
+            <span class="flashcard-tap-hint">Tap to reveal the answer ↻</span>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="flashcard-face-text"></div>
+            <span class="flashcard-tap-hint">Tap to return ↻</span>
           </div>
         </div>
-        <div class="flashcard-footer">
-          <button class="flashcard-report-btn" type="button" title="Report an error or misinformation" aria-label="Report this flashcard">⚠</button>
-          <div class="flashcard-footer-right">
-            ${isOwner ? '<button class="flashcard-owner-action edit" type="button">Edit</button>' : ''}
-            ${canDelete ? '<button class="flashcard-owner-action delete" type="button">Delete</button>' : ''}
-            <span class="flashcard-author" title="Card contributor">${esc(cardData.creator_username || 'Member')}</span>
-          </div>
-        </div>`;
-      const faces = card.querySelectorAll('.flashcard-face-text');
-      faces[0].textContent = cardData.front;
-      faces[1].textContent = cardData.back;
+      </div>
+      <div class="flashcard-footer">
+        <button class="flashcard-report-btn" type="button" title="Report an error or misinformation" aria-label="Report this flashcard">⚠</button>
+        <div class="flashcard-footer-right">
+          ${isOwner ? '<button class="flashcard-owner-action edit" type="button">Edit</button>' : ''}
+          ${canDelete ? '<button class="flashcard-owner-action delete" type="button">Delete</button>' : ''}
+          <span class="flashcard-author" title="Card contributor">${esc(formatFlashcardHandle(cardData.creator_username))}</span>
+        </div>
+      </div>`;
+    const faces = card.querySelectorAll('.flashcard-face-text');
+    faces[0].textContent = cardData.front;
+    faces[1].textContent = cardData.back;
 
-      const flipArea = card.querySelector('.flashcard-flip-area');
-      const toggleFlip = () => {
-        card.classList.toggle('is-flipped');
-        flipArea.setAttribute('aria-label', card.classList.contains('is-flipped')
-          ? 'Flashcard back. Activate to return to the front.'
-          : 'Flashcard front. Activate to reveal the back.');
-      };
-      flipArea.addEventListener('click', toggleFlip);
-      flipArea.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleFlip(); }
-      });
-      card.querySelector('.flashcard-report-btn').addEventListener('click', event => {
-        event.stopPropagation();
-        openReportModal(cardData);
-      });
-      const editButton = card.querySelector('.flashcard-owner-action.edit');
-      if (editButton) editButton.addEventListener('click', event => {
-        event.stopPropagation(); openFlashcardEditor(cardData);
-      });
-      const deleteButton = card.querySelector('.flashcard-owner-action.delete');
-      if (deleteButton) deleteButton.addEventListener('click', event => {
-        event.stopPropagation(); deleteFlashcard(cardData);
-      });
-      grid.appendChild(card);
+    const flipArea = card.querySelector('.flashcard-flip-area');
+    const toggleFlip = () => {
+      card.classList.toggle('is-flipped');
+      flipArea.setAttribute('aria-label', card.classList.contains('is-flipped')
+        ? 'Flashcard answer. Activate to return to the prompt.'
+        : 'Flashcard prompt. Activate to reveal the answer.');
+    };
+    flipArea.addEventListener('click', toggleFlip);
+    flipArea.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleFlip(); }
     });
+    card.querySelector('.flashcard-report-btn').addEventListener('click', event => {
+      event.stopPropagation();
+      openReportModal(cardData);
+    });
+    const editButton = card.querySelector('.flashcard-owner-action.edit');
+    if (editButton) editButton.addEventListener('click', event => {
+      event.stopPropagation(); openFlashcardEditor(cardData);
+    });
+    const deleteButton = card.querySelector('.flashcard-owner-action.delete');
+    if (deleteButton) deleteButton.addEventListener('click', event => {
+      event.stopPropagation(); deleteFlashcard(cardData);
+    });
+    stage.appendChild(card);
+
+    $('flashcard-pager-count').textContent = `${flashcardState.currentIndex + 1} of ${total}`;
+    $('flashcard-prev').disabled = flashcardState.currentIndex === 0;
+    $('flashcard-next').disabled = flashcardState.currentIndex >= total - 1;
   }
 
   function openFlashcardEditor(cardData = null) {
@@ -1051,6 +1091,7 @@
     saveButton.disabled = true;
     saveButton.textContent = 'Saving…';
     try {
+      const addingNewCard = !flashcardState.editingCard;
       let result;
       if (flashcardState.editingCard) {
         result = await window.supabaseClient.from('spcmockboard_flashcards')
@@ -1064,6 +1105,7 @@
       if (result.error) throw result.error;
       closeFlashcardModal('flashcard-form-modal');
       flashcardState.editingCard = null;
+      if (addingNewCard) flashcardState.currentIndex = 0;
       $('flashcard-form').reset();
       showFlashcardStatus('Flashcard saved successfully.', 'success');
       await loadFlashcards();
@@ -1172,8 +1214,8 @@
           </div>
           <div class="flashcard-report-content"><strong>Reported card:</strong> ${esc(linkedCard?.front || 'The reported card is no longer available.')}
 <strong>Issue:</strong> ${esc(report.issue)}</div>
-          <div class="flashcard-report-meta">Submitted by ${esc(report.reporter_username || 'Member')} · ${new Date(report.created_at).toLocaleString()}</div>
-          <div class="flashcard-report-meta">Card contributor: ${esc(linkedCard?.creator_username || 'Unavailable')}</div>
+          <div class="flashcard-report-meta">Submitted by ${esc(formatFlashcardHandle(report.reporter_username))} · ${new Date(report.created_at).toLocaleString()}</div>
+          <div class="flashcard-report-meta">Card contributor: ${esc(linkedCard ? formatFlashcardHandle(linkedCard.creator_username) : 'Unavailable')}</div>
           <div class="flashcard-report-actions">
             <button type="button" data-report-status="reviewed" data-report-id="${report.id}">Mark reviewed</button>
             <button type="button" data-report-status="resolved" data-report-id="${report.id}">Mark resolved</button>
@@ -1204,6 +1246,18 @@
     showSelectView();
   });
   $('add-flashcard-btn').addEventListener('click', () => openFlashcardEditor());
+  $('flashcard-prev').addEventListener('click', () => {
+    if (flashcardState.currentIndex > 0) {
+      flashcardState.currentIndex--;
+      renderFlashcards();
+    }
+  });
+  $('flashcard-next').addEventListener('click', () => {
+    if (flashcardState.currentIndex < flashcardState.cards.length - 1) {
+      flashcardState.currentIndex++;
+      renderFlashcards();
+    }
+  });
   $('empty-add-flashcard').addEventListener('click', () => openFlashcardEditor());
   $('admin-reports-btn').addEventListener('click', openFlashcardReportsInbox);
   $('flashcard-form').addEventListener('submit', saveFlashcard);
