@@ -397,7 +397,7 @@
 <div class="eyebrow">SPC Mock Board · 1st Semester</div>
 <h1>Choose a Subject</h1>
 <p class="subtitle">Built for the SPC 1st Semestral Mock Board</p>
-<p class="desc">Choose a study guide to review the concepts, or start a 100-item practice assessment in AUBF, Clinical Chemistry, or ISBB. On iPad or tablet, tap the <strong>✏️ Scratch Pad</strong> button to work out notes with your pen.</p>
+<p class="desc">Choose a study guide to review the concepts, or start a 100-item practice assessment in AUBF, Clinical Chemistry, or ISBB. New attempts are randomized; unfinished attempts can be resumed with the same order. On iPad or tablet, tap the <strong>✏️ Scratch Pad</strong> button to work out notes with your pen.</p>
 </div>
 <p id="quiz-status" role="status" aria-live="polite" style="display:none; max-width:760px; margin:0 auto 1rem; padding:.8rem 1rem; border-radius:10px; background:#fff4e5; color:#854d0e; font-size:.9rem;"></p>
 <div class="selection-groups">
@@ -465,7 +465,6 @@
 <div class="quiz-controls">
 <button class="secondary" id="prev-btn">← Previous</button>
 <div style="display:flex; gap:.55rem; flex-wrap:wrap; justify-content:flex-end;">
-<button class="primary" id="submit-btn" type="button">Submit Exam</button>
 <button class="primary" id="next-btn" type="button">Next →</button>
 </div>
 </div>
@@ -508,7 +507,6 @@
     document.getElementById('locked-modal').style.display = 'flex';
   }
 
-  const sb = window.supabaseClient;
   const esc = window.escapeHtml || function (value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -521,12 +519,13 @@
     isbb: { icon: '🩸', name: 'ISBB', full: 'Immunology, Serology, Blood Banking & Transfusion Medicine', target: 100 }
   };
   const LETTERS = ['A', 'B', 'C', 'D'];
+  const STORAGE_PREFIX = 'spcmockboards_attempt_v1_';
   const state = {
     subject: null,
     questions: [],
     current: 0,
     answers: new Map(),
-    submitted: false,
+    submitted: false, // Becomes true automatically once all 100 questions are answered.
     startedAt: null,
     timerId: null,
     elapsedSeconds: 0
@@ -556,33 +555,104 @@
     selectView.style.display = 'none';
     quizView.style.display = 'block';
   }
+
+  function storageKey(subject) {
+    return STORAGE_PREFIX + subject;
+  }
+  function readAttempt(subject) {
+    try {
+      const raw = localStorage.getItem(storageKey(subject));
+      return raw ? JSON.parse(raw) : null;
+    } catch (error) {
+      console.warn('Could not read saved mockboard attempt:', error);
+      return null;
+    }
+  }
+  function saveAttempt() {
+    if (!state.subject || !state.questions.length) return;
+    const attempt = {
+      subject: state.subject,
+      order: state.questions.map(q => q.item_number),
+      answers: Array.from(state.answers.entries()),
+      current: state.current,
+      elapsedSeconds: state.startedAt
+        ? Math.max(state.elapsedSeconds, Math.floor((Date.now() - state.startedAt) / 1000))
+        : state.elapsedSeconds,
+      completed: state.submitted,
+      savedAt: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem(storageKey(state.subject), JSON.stringify(attempt));
+    } catch (error) {
+      console.warn('Could not save mockboard progress:', error);
+    }
+  }
+  function shuffleQuestions(questions) {
+    // Fisher–Yates: shuffle only when a genuinely new attempt begins.
+    const shuffled = questions.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+  function restoreOrder(saved, databaseQuestions) {
+    if (!saved || !Array.isArray(saved.order) || saved.order.length !== 100) return null;
+    const byItem = new Map(databaseQuestions.map(q => [Number(q.item_number), q]));
+    const order = saved.order.map(Number);
+    if (new Set(order).size !== 100 || order.some(n => !byItem.has(n))) return null;
+    return order.map(n => byItem.get(n));
+  }
+  function restoreAnswers(saved, questions) {
+    const validItems = new Set(questions.map(q => Number(q.item_number)));
+    const restored = new Map();
+    if (!Array.isArray(saved?.answers)) return restored;
+    saved.answers.forEach(pair => {
+      if (!Array.isArray(pair) || pair.length !== 2) return;
+      const item = Number(pair[0]);
+      const choice = Number(pair[1]);
+      if (validItems.has(item) && Number.isInteger(choice) && choice >= 0 && choice <= 3) {
+        restored.set(item, choice);
+      }
+    });
+    return restored;
+  }
+
   function resetTimer() {
     if (state.timerId) window.clearInterval(state.timerId);
     state.timerId = null;
+    state.startedAt = null;
     state.elapsedSeconds = 0;
     updateTimer();
   }
   function updateTimer() {
-    const total = state.elapsedSeconds;
+    const total = Math.max(0, Number(state.elapsedSeconds) || 0);
     const minutes = Math.floor(total / 60).toString().padStart(2, '0');
     const seconds = (total % 60).toString().padStart(2, '0');
     $('quiz-timer').textContent = `${minutes}:${seconds}`;
   }
-  function startTimer() {
-    resetTimer();
-    state.startedAt = Date.now();
+  function startTimer(initialElapsed = 0) {
+    if (state.timerId) window.clearInterval(state.timerId);
+    state.elapsedSeconds = Math.max(0, Number(initialElapsed) || 0);
+    state.startedAt = Date.now() - state.elapsedSeconds * 1000;
+    updateTimer();
     state.timerId = window.setInterval(() => {
       if (!state.submitted && state.startedAt) {
         state.elapsedSeconds = Math.floor((Date.now() - state.startedAt) / 1000);
         updateTimer();
+        if (state.elapsedSeconds % 5 === 0) saveAttempt();
       }
     }, 1000);
   }
   function stopTimer() {
-    if (state.startedAt) state.elapsedSeconds = Math.floor((Date.now() - state.startedAt) / 1000);
+    if (state.startedAt) {
+      state.elapsedSeconds = Math.floor((Date.now() - state.startedAt) / 1000);
+    }
     if (state.timerId) window.clearInterval(state.timerId);
     state.timerId = null;
+    state.startedAt = null;
     updateTimer();
+    saveAttempt();
   }
 
   function renderSubjects() {
@@ -599,12 +669,12 @@
         <div class="subject-full">${esc(subject.full)}</div>
         <div class="subject-badge">100 items</div>
       `;
-      card.addEventListener('click', () => loadSubject(key));
+      card.addEventListener('click', () => loadSubject(key, false));
       grid.appendChild(card);
     });
   }
 
-  async function loadSubject(subject) {
+  async function loadSubject(subject, forceNew = false) {
     clearStatus();
     if (!SUBJECTS[subject]) return;
     if (!window.supabaseClient || typeof window.supabaseClient.from !== 'function') {
@@ -612,12 +682,24 @@
       return;
     }
 
+    let saved = forceNew ? null : readAttempt(subject);
+    let resumePrevious = false;
+    if (saved && !saved.completed) {
+      const hasValidSavedOrder = Array.isArray(saved.order) && saved.order.length === SUBJECTS[subject].target;
+      if (hasValidSavedOrder) {
+        resumePrevious = window.confirm(
+          `You have an unfinished ${SUBJECTS[subject].name} attempt.\n\n` +
+          'OK = Resume with the exact same randomized question order and saved answers.\n' +
+          'Cancel = Start a completely new attempt with a newly randomized question order.'
+        );
+      }
+    }
+
     state.subject = subject;
     state.questions = [];
     state.answers = new Map();
     state.current = 0;
     state.submitted = false;
-    state.startedAt = null;
     resetTimer();
     showQuizView();
     $('quiz-title').textContent = `${SUBJECTS[subject].name} · Loading…`;
@@ -640,22 +722,42 @@
       if (!Array.isArray(data) || data.length !== SUBJECTS[subject].target) {
         throw new Error(`Expected 100 ${SUBJECTS[subject].name} questions, but Supabase returned ${Array.isArray(data) ? data.length : 0}. Verify the SQL insert and subject values.`);
       }
-      const valid = data.every((q, i) =>
-        q.subject === subject && q.item_number === i + 1 &&
+      const itemNumbers = data.map(q => Number(q.item_number)).sort((a, b) => a - b);
+      const valid = data.every(q =>
+        q.subject === subject && Number.isInteger(Number(q.item_number)) &&
         Array.isArray(q.choices) && q.choices.length === 4 &&
         Number.isInteger(q.correct_index) && q.correct_index >= 0 && q.correct_index <= 3
-      );
+      ) && itemNumbers.every((n, i) => n === i + 1);
       if (!valid) throw new Error('The returned question data has an invalid item number, choice array, or correct_index. Check the Supabase rows.');
 
-      state.questions = data;
+      const restoredQuestions = resumePrevious ? restoreOrder(saved, data) : null;
+      if (resumePrevious && restoredQuestions) {
+        state.questions = restoredQuestions;
+        state.answers = restoreAnswers(saved, state.questions);
+        state.current = Math.min(Math.max(Number(saved.current) || 0, 0), state.questions.length - 1);
+        state.elapsedSeconds = Math.max(0, Number(saved.elapsedSeconds) || 0);
+      } else {
+        // New attempt: shuffle questions once and persist that order for future resume.
+        state.questions = shuffleQuestions(data);
+        state.answers = new Map();
+        state.current = 0;
+        state.elapsedSeconds = 0;
+      }
+
       $('quiz-title').textContent = `${SUBJECTS[subject].name} · 100 Items`;
-      startTimer();
+      saveAttempt();
+      startTimer(state.elapsedSeconds);
       renderQuiz();
+      if (resumePrevious && restoredQuestions) {
+        showStatus('Previous attempt resumed. Your original question order and saved answers have been restored.', 'info');
+      }
     } catch (error) {
       console.error('SPC mockboard question load failed:', error);
       showSelectView();
       showStatus(`Unable to load ${SUBJECTS[subject].name}: ${error.message || error}. Confirm that public.spcmockboards_questions contains 100 rows for subject '${subject}' and that its SELECT policy permits reading.`, 'error');
       state.subject = null;
+      state.questions = [];
+      state.answers = new Map();
     }
   }
 
@@ -664,7 +766,6 @@
     renderNavigator();
     updateProgress();
     $('complete-banner').classList.toggle('show', state.submitted);
-    $('submit-btn').style.display = state.submitted ? 'none' : 'inline-block';
     $('next-btn').textContent = state.current === state.questions.length - 1 ? 'Last Question' : 'Next →';
     $('next-btn').disabled = state.current === state.questions.length - 1;
   }
@@ -672,12 +773,11 @@
   function renderQuestion() {
     const q = state.questions[state.current];
     if (!q) return;
-    $('q-num').textContent = `Question ${q.item_number} of ${state.questions.length}`;
+    $('q-num').textContent = `Question ${state.current + 1} of ${state.questions.length}`;
     $('q-text').textContent = q.question;
     const selected = state.answers.get(q.item_number);
     const choices = $('q-choices');
     choices.innerHTML = '';
-
     const hasAnswered = state.answers.has(q.item_number);
     const answerLocked = hasAnswered || state.submitted;
 
@@ -685,9 +785,6 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'quiz-choice';
-
-      // Reveal the key as soon as this item is answered: correct = green,
-      // incorrect selection = red. The correct option is also shown in green.
       if (hasAnswered || state.submitted) {
         if (index === q.correct_index) button.classList.add('correct');
         if (selected === index && selected !== q.correct_index) button.classList.add('wrong');
@@ -705,12 +802,11 @@
 
       if (!answerLocked) {
         button.addEventListener('click', () => {
-          // Ignore repeated clicks; each item is scored and revealed only once.
           if (state.answers.has(q.item_number) || state.submitted) return;
           state.answers.set(q.item_number, index);
-          renderQuestion();
-          renderNavigator();
-          updateProgress();
+          if (state.answers.size === state.questions.length) completeAttempt();
+          saveAttempt();
+          renderQuiz();
         });
       }
       choices.appendChild(button);
@@ -721,10 +817,9 @@
     $('q-explanation').classList.toggle('show', hasAnswered || state.submitted);
     if (hasAnswered || state.submitted) {
       const isCorrect = selected === q.correct_index;
-      const statusText = hasAnswered
-        ? (isCorrect ? 'Correct · Rationale' : `Incorrect · Correct answer: ${LETTERS[q.correct_index]}`)
-        : `Not answered · Correct answer: ${LETTERS[q.correct_index]}`;
-      $('q-explanation').querySelector('strong').textContent = statusText;
+      $('q-explanation').querySelector('strong').textContent = isCorrect
+        ? 'Correct · Rationale'
+        : `Incorrect · Correct answer: ${LETTERS[q.correct_index]}`;
       $('q-explanation-text').textContent = q.explanation || 'No rationale supplied.';
       $('q-reference-text').textContent = `Reference: ${q.reference || 'Reference not supplied.'}`;
       $('q-reference-text').style.display = 'block';
@@ -734,9 +829,7 @@
       $('q-reference-text').textContent = '';
       $('q-reference-text').style.display = 'none';
     }
-    $('quiz-score').textContent = state.submitted
-      ? `${calculateScore()} / ${state.questions.length} correct`
-      : `${calculateScore()} correct · ${state.answers.size} / ${state.questions.length} answered`;
+    $('quiz-score').textContent = `${calculateScore()} correct · ${state.answers.size} / ${state.questions.length} answered`;
   }
 
   function renderNavigator() {
@@ -749,14 +842,13 @@
       if (state.answers.has(q.item_number)) {
         if (state.answers.get(q.item_number) === q.correct_index) button.classList.add('correct');
         else button.classList.add('wrong');
-      } else if (state.submitted) {
-        button.classList.add('wrong');
       }
       if (index === state.current) button.classList.add('current');
-      button.textContent = q.item_number;
-      button.setAttribute('aria-label', `Go to question ${q.item_number}`);
+      button.textContent = index + 1;
+      button.setAttribute('aria-label', `Go to question ${index + 1}`);
       button.addEventListener('click', () => {
         state.current = index;
+        saveAttempt();
         renderQuestion();
         renderNavigator();
       });
@@ -767,39 +859,32 @@
   function updateProgress() {
     const answered = state.answers.size;
     $('quiz-progress').style.width = `${(answered / state.questions.length) * 100}%`;
-    $('quiz-score').textContent = state.submitted
-      ? `${calculateScore()} / ${state.questions.length} correct`
-      : `${calculateScore()} correct · ${answered} / ${state.questions.length} answered`;
+    $('quiz-score').textContent = `${calculateScore()} correct · ${answered} / ${state.questions.length} answered`;
   }
-
   function calculateScore() {
     return state.questions.reduce((score, q) => score + (state.answers.get(q.item_number) === q.correct_index ? 1 : 0), 0);
   }
-
-  function submitExam() {
-    if (state.submitted || !state.questions.length) return;
-    const unanswered = state.questions.length - state.answers.size;
-    const message = unanswered
-      ? `You have ${unanswered} unanswered question(s). Submit anyway? Unanswered questions will be scored as incorrect.`
-      : 'Submit your examination and reveal your score, correct answers, rationales, and references?';
-    if (!window.confirm(message)) return;
-
+  function completeAttempt() {
+    if (state.submitted) return;
     state.submitted = true;
     stopTimer();
     const score = calculateScore();
     const percent = (score / state.questions.length) * 100;
     $('complete-title').textContent = `${score} / ${state.questions.length} correct · ${percent.toFixed(1)}%`;
-    $('complete-score').textContent = `${state.answers.size} answered · ${unanswered} unanswered · Time: ${$('quiz-timer').textContent}. Navigate through the questions to review the correct answers, rationales, and references.`;
-    renderQuiz();
+    $('complete-score').textContent = `All questions answered · Time: ${$('quiz-timer').textContent}. Review any item using the question navigator, or retake for a newly randomized order.`;
     $('complete-banner').classList.add('show');
+    saveAttempt();
   }
 
   function backToSubjects() {
-    if (!state.submitted && state.questions.length && !window.confirm('Leave this examination? Your current answers will be cleared.')) return;
-    stopTimer();
+    if (!state.submitted && state.questions.length) {
+      if (!window.confirm('Your current progress and question order are saved automatically. Return to subjects and resume this attempt later?')) return;
+      stopTimer();
+    }
     state.subject = null;
     state.questions = [];
     state.answers = new Map();
+    state.current = 0;
     state.submitted = false;
     $('nav-panel').classList.remove('open');
     $('nav-toggle').textContent = 'View Question Navigator';
@@ -810,6 +895,7 @@
   $('prev-btn').addEventListener('click', () => {
     if (state.current > 0) {
       state.current--;
+      saveAttempt();
       renderQuestion();
       renderNavigator();
     }
@@ -817,13 +903,13 @@
   $('next-btn').addEventListener('click', () => {
     if (state.current < state.questions.length - 1) {
       state.current++;
+      saveAttempt();
       renderQuestion();
       renderNavigator();
     }
   });
-  $('submit-btn').addEventListener('click', submitExam);
   $('complete-retake').addEventListener('click', () => {
-    if (state.subject) loadSubject(state.subject);
+    if (state.subject) loadSubject(state.subject, true);
   });
   $('complete-subjects').addEventListener('click', backToSubjects);
   $('nav-toggle').addEventListener('click', () => {
@@ -831,6 +917,7 @@
     panel.classList.toggle('open');
     $('nav-toggle').textContent = panel.classList.contains('open') ? 'Hide Question Navigator' : 'View Question Navigator';
   });
+  window.addEventListener('beforeunload', saveAttempt);
 
   renderSubjects();
 
