@@ -919,6 +919,8 @@
       if (error) throw error;
       flashcardState.user = data?.user || null;
       if (flashcardState.user) {
+        // Flashcard and report triggers stamp the public handle from profiles.username.
+        // No client-side author label is accepted, so users cannot spoof attribution.
         const { data: adminResult, error: adminError } = await client.rpc('is_spcmockboard_admin');
         if (!adminError) flashcardState.isAdmin = adminResult === true;
       }
@@ -938,12 +940,6 @@
   }
   function formatFlashcardHandle(value) {
     return `@${rawFlashcardUsername(value)}`;
-  }
-  function flashcardCurrentUsername() {
-    const meta = flashcardState.user?.user_metadata || {};
-    return rawFlashcardUsername(
-      meta.username || meta.user_name || meta.preferred_username || meta.handle || meta.user_handle
-    );
   }
   function closeAllFlashcardModals() {
     ['flashcard-form-modal', 'flashcard-report-modal', 'flashcard-reports-modal', 'flashcard-auth-modal']
