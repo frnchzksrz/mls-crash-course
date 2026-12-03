@@ -132,6 +132,7 @@
     .quiz-explanation { margin-top: 1rem; padding: 1rem 1.15rem; background: #f0f4f8; border-left: 4px solid #1e3b5a; border-radius: 8px; color: #2c3e50; font-size: 0.95rem; line-height: 1.55; display: none; }
     .quiz-explanation.show { display: block; }
     .quiz-explanation strong { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: #1e3b5a; margin-bottom: 0.25rem; }
+    .quiz-explanation #q-explanation-text { white-space: pre-line; }
 
     .quiz-controls { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem; }
     .quiz-controls button { padding: 11px 24px; border-radius: 30px; font-family: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
@@ -677,23 +678,35 @@
     const choices = $('q-choices');
     choices.innerHTML = '';
 
+    const hasAnswered = state.answers.has(q.item_number);
+    const answerLocked = hasAnswered || state.submitted;
+
     q.choices.forEach((choice, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'quiz-choice';
+
+      // Reveal the key as soon as this item is answered: correct = green,
+      // incorrect selection = red. The correct option is also shown in green.
+      if (hasAnswered || state.submitted) {
+        if (index === q.correct_index) button.classList.add('correct');
+        if (selected === index && selected !== q.correct_index) button.classList.add('wrong');
+      }
       if (selected === index) button.classList.add('chosen');
-      if (state.submitted && index === q.correct_index) button.classList.add('correct');
-      if (state.submitted && selected === index && selected !== q.correct_index) button.classList.add('wrong');
-      button.disabled = state.submitted;
+      button.disabled = answerLocked;
+
       const letter = document.createElement('span');
       letter.className = 'choice-letter';
       letter.textContent = LETTERS[index];
       const text = document.createElement('span');
       text.textContent = choice;
       button.append(letter, text);
-      if (!state.submitted) {
-        button.setAttribute('aria-pressed', selected === index ? 'true' : 'false');
+      button.setAttribute('aria-pressed', selected === index ? 'true' : 'false');
+
+      if (!answerLocked) {
         button.addEventListener('click', () => {
+          // Ignore repeated clicks; each item is scored and revealed only once.
+          if (state.answers.has(q.item_number) || state.submitted) return;
           state.answers.set(q.item_number, index);
           renderQuestion();
           renderNavigator();
@@ -705,19 +718,25 @@
 
     $('prev-btn').disabled = state.current === 0;
     $('next-btn').disabled = state.current === state.questions.length - 1;
-    $('q-explanation').classList.toggle('show', state.submitted);
-    if (state.submitted) {
-      $('q-explanation-text').textContent = `Correct answer: ${LETTERS[q.correct_index]}. ${q.choices[q.correct_index]}\n${q.explanation || 'No rationale supplied.'}`;
+    $('q-explanation').classList.toggle('show', hasAnswered || state.submitted);
+    if (hasAnswered || state.submitted) {
+      const isCorrect = selected === q.correct_index;
+      const statusText = hasAnswered
+        ? (isCorrect ? 'Correct · Rationale' : `Incorrect · Correct answer: ${LETTERS[q.correct_index]}`)
+        : `Not answered · Correct answer: ${LETTERS[q.correct_index]}`;
+      $('q-explanation').querySelector('strong').textContent = statusText;
+      $('q-explanation-text').textContent = q.explanation || 'No rationale supplied.';
       $('q-reference-text').textContent = `Reference: ${q.reference || 'Reference not supplied.'}`;
       $('q-reference-text').style.display = 'block';
     } else {
+      $('q-explanation').querySelector('strong').textContent = 'Rationale';
       $('q-explanation-text').textContent = '';
       $('q-reference-text').textContent = '';
       $('q-reference-text').style.display = 'none';
     }
     $('quiz-score').textContent = state.submitted
       ? `${calculateScore()} / ${state.questions.length} correct`
-      : `${state.answers.size} / ${state.questions.length} answered`;
+      : `${calculateScore()} correct · ${state.answers.size} / ${state.questions.length} answered`;
   }
 
   function renderNavigator() {
@@ -727,8 +746,12 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'nav-bubble';
-      if (state.submitted && state.answers.get(q.item_number) === q.correct_index) button.classList.add('correct');
-      else if (state.submitted && state.answers.has(q.item_number)) button.classList.add('wrong');
+      if (state.answers.has(q.item_number)) {
+        if (state.answers.get(q.item_number) === q.correct_index) button.classList.add('correct');
+        else button.classList.add('wrong');
+      } else if (state.submitted) {
+        button.classList.add('wrong');
+      }
       if (index === state.current) button.classList.add('current');
       button.textContent = q.item_number;
       button.setAttribute('aria-label', `Go to question ${q.item_number}`);
@@ -746,7 +769,7 @@
     $('quiz-progress').style.width = `${(answered / state.questions.length) * 100}%`;
     $('quiz-score').textContent = state.submitted
       ? `${calculateScore()} / ${state.questions.length} correct`
-      : `${answered} / ${state.questions.length} answered`;
+      : `${calculateScore()} correct · ${answered} / ${state.questions.length} answered`;
   }
 
   function calculateScore() {
