@@ -384,6 +384,12 @@
     .community-flashcard.is-flipped .flashcard-inner { transform:rotateY(180deg); }
     .flashcard-face { position:absolute; inset:0; height:100%; min-height:340px; padding:2rem 2rem 4.4rem; border-radius:22px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; overflow-wrap:anywhere; white-space:pre-wrap; }
     .flashcard-front { background:linear-gradient(145deg,#f0f5fa,#e6eef6); }
+    .flashcard-front-content { width:100%; max-height:100%; overflow-y:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.8rem; padding:.2rem .15rem; }
+    .flashcard-front-question { width:100%; text-align:center; }
+    .flashcard-front-choices { display:none; width:min(100%,540px); margin:.45rem auto 0; padding:0; text-align:left; }
+    .flashcard-front-choices.has-choices { display:grid; gap:.55rem; }
+    .flashcard-front-choice { display:grid; grid-template-columns:2rem minmax(0,1fr); align-items:start; gap:.35rem; text-align:left; font-size:1rem; line-height:1.5; font-weight:500; color:#263746; }
+    .flashcard-front-choice-letter { font-weight:800; color:#1e3b5a; }
     .flashcard-back { background:linear-gradient(145deg,#2a4769,#35577b); color:#fff; transform:rotateY(180deg); }
     .flashcard-face-text { font-size:1.12rem; line-height:1.65; font-weight:500; width:100%; }
     .flashcard-back-content { width:100%; max-height:100%; overflow-y:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:.25rem .15rem; }
@@ -424,6 +430,12 @@
     .fc-form-label { display:block; color:#1e3b5a; font-size:.72rem; font-weight:800; letter-spacing:.08em; margin:.9rem 0 .35rem; }
     .fc-modal-card textarea { display:block; width:100%; resize:vertical; min-height:90px; padding:.85rem .95rem; border:1px solid #cbd5e1; border-radius:10px; color:#1e293b; background:#fbfcfe; font:400 .92rem/1.55 'Inter',sans-serif; outline:none; }
     .fc-modal-card textarea:focus { border-color:#52789b; box-shadow:0 0 0 3px rgba(82,120,155,.13); }
+    .fc-choice-inputs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+    .fc-choice-input-wrap { display:flex; align-items:center; gap:.45rem; min-width:0; }
+    .fc-choice-input-wrap span { flex:0 0 1.35rem; color:#1e3b5a; font-size:.78rem; font-weight:800; text-align:center; }
+    .fc-modal-card input.fc-choice-input { width:100%; min-width:0; padding:.72rem .8rem; border:1px solid #cbd5e1; border-radius:10px; color:#1e293b; background:#fbfcfe; font:400 .88rem/1.4 'Inter',sans-serif; outline:none; }
+    .fc-modal-card input.fc-choice-input:focus { border-color:#52789b; box-shadow:0 0 0 3px rgba(82,120,155,.13); }
+    .fc-choice-note { margin-top:.35rem; color:#64748b; font-size:.76rem; }
     .fc-form-footnote { margin-top:.7rem; color:#64748b; font-size:.8rem; }
     .fc-modal-actions { display:flex; justify-content:flex-end; gap:.55rem; flex-wrap:wrap; margin-top:1.2rem; }
     .flashcard-reports-list { display:grid; gap:.75rem; }
@@ -440,6 +452,8 @@
     html[data-theme="dark"] .flashcard-instructions { background:#1a2b3d; }
     html[data-theme="dark"] .flashcard-front { background:linear-gradient(145deg,#23374b,#1a2b3d); }
     html[data-theme="dark"] .flashcard-front .flashcard-face-text { color:#e8eef5; }
+    html[data-theme="dark"] .flashcard-front-choice { color:#e8eef5; }
+    html[data-theme="dark"] .flashcard-front-choice-letter { color:#a8c7e3; }
     html[data-theme="dark"] .flashcard-pager-count { color:#aebdcb; }
     html[data-theme="dark"] .flashcard-report-btn { color:#f08a8a; }
     html[data-theme="dark"] .flashcard-report-btn:hover { background:#4d1e22; }
@@ -451,7 +465,9 @@
     html[data-theme="dark"] .fc-modal-card { background:#1a2b3d; color:#e8eef5; }
     html[data-theme="dark"] .fc-modal-card h3, html[data-theme="dark"] .fc-form-label { color:#8ab4d9; }
     html[data-theme="dark"] .fc-modal-intro, html[data-theme="dark"] .fc-form-footnote { color:#b8c5d1; }
-    html[data-theme="dark"] .fc-modal-card textarea { background:#0f1a26; color:#e8eef5; border-color:rgba(255,255,255,.18); }
+    html[data-theme="dark"] .fc-modal-card textarea, html[data-theme="dark"] .fc-modal-card input.fc-choice-input { background:#0f1a26; color:#e8eef5; border-color:rgba(255,255,255,.18); }
+    html[data-theme="dark"] .fc-choice-input-wrap span { color:#a8c7e3; }
+    html[data-theme="dark"] .fc-choice-note { color:#b8c5d1; }
     html[data-theme="dark"] .flashcard-report-item { background:#162536; border-color:rgba(255,255,255,.12); }
     html[data-theme="dark"] .flashcard-report-content { color:#e8eef5; }
     html[data-theme="dark"] .flashcard-report-actions button { background:#23374b; color:#e8eef5; border-color:rgba(255,255,255,.15); }
@@ -467,6 +483,7 @@
       .flashcard-inner { min-height:320px; }
       .flashcard-footer { left:.8rem; right:.8rem; bottom:.7rem; }
       .flashcard-pager { gap:.55rem; }
+      .fc-choice-inputs { grid-template-columns:1fr; }
     }
     @media (prefers-reduced-motion:reduce) { .flashcard-inner { transition:none; } }
 
@@ -639,10 +656,18 @@
     <button class="fc-modal-x" type="button" data-close-fc-modal="flashcard-form-modal" aria-label="Close">×</button>
     <div class="fc-modal-kicker">COMMUNITY FLASHCARDS</div>
     <h3 id="flashcard-form-title">Add a Flashcard</h3>
-    <p class="fc-modal-intro">Write the prompt on the front. On the back, enter the main answer separately from its rationale or explanation, then add an optional source citation. Your username will appear on the card.</p>
+    <p class="fc-modal-intro">Write the question on the front. You may add four answer choices or leave them all blank. On the back, enter the required answer and any optional explanation or source.</p>
     <form id="flashcard-form">
       <label class="fc-form-label" for="flashcard-front">FRONT — Question or prompt</label>
       <textarea id="flashcard-front" maxlength="2000" rows="3" placeholder="Example: What pigment can turn urine black on standing?" required></textarea>
+      <label class="fc-form-label">FRONT — Optional answer choices</label>
+      <div class="fc-choice-inputs" aria-label="Optional A to D answer choices">
+        <label class="fc-choice-input-wrap"><span>A.</span><input class="fc-choice-input" id="flashcard-choice-a" type="text" maxlength="500" placeholder="Choice A (optional)"></label>
+        <label class="fc-choice-input-wrap"><span>B.</span><input class="fc-choice-input" id="flashcard-choice-b" type="text" maxlength="500" placeholder="Choice B (optional)"></label>
+        <label class="fc-choice-input-wrap"><span>C.</span><input class="fc-choice-input" id="flashcard-choice-c" type="text" maxlength="500" placeholder="Choice C (optional)"></label>
+        <label class="fc-choice-input-wrap"><span>D.</span><input class="fc-choice-input" id="flashcard-choice-d" type="text" maxlength="500" placeholder="Choice D (optional)"></label>
+      </div>
+      <p class="fc-choice-note">Leave all four blank for a centered question-only card. If you add choices, complete all four.</p>
       <label class="fc-form-label" for="flashcard-answer">BACK — Answer</label>
       <textarea id="flashcard-answer" maxlength="1000" rows="2" placeholder="Example: Melanin" required></textarea>
       <label class="fc-form-label" for="flashcard-explanation">RATIONALE / EXPLANATION — Supporting details (optional)</label>
@@ -956,6 +981,15 @@
       .forEach(closeFlashcardModal);
   }
 
+  function shuffleFlashcards(cards) {
+    const shuffled = [...cards];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
   async function openFlashcards(subject) {
     if (!FLASHCARD_SUBJECTS[subject]) return;
     if (!window.supabaseClient || typeof window.supabaseClient.from !== 'function') {
@@ -963,6 +997,7 @@
       return;
     }
     flashcardState.subject = subject;
+    flashcardState.currentIndex = 0;
     selectView.style.display = 'none';
     quizView.style.display = 'none';
     $('view-flashcards').style.display = 'block';
@@ -972,14 +1007,14 @@
     $('flashcard-empty').style.display = 'none';
     clearFlashcardStatus();
     await refreshFlashcardIdentity();
-    await loadFlashcards(subject);
+    await loadFlashcards(subject, true);
   }
 
-  async function loadFlashcards(subject = flashcardState.subject) {
+  async function loadFlashcards(subject = flashcardState.subject, randomize = false) {
     if (!subject) return;
     const { data, error } = await window.supabaseClient
       .from('spcmockboard_flashcards')
-      .select('id, subject, front, answer, explanation, source, back, created_by, creator_username, created_at, updated_at')
+      .select('id, subject, front, front_choices, answer, explanation, source, back, created_by, creator_username, created_at, updated_at')
       .eq('subject', subject)
       .order('created_at', { ascending: false });
     if (error) {
@@ -990,12 +1025,16 @@
       return;
     }
     const previouslyDisplayedId = flashcardState.cards[flashcardState.currentIndex]?.id;
-    flashcardState.cards = Array.isArray(data) ? data : [];
-    if (previouslyDisplayedId != null) {
+    const loadedCards = Array.isArray(data) ? data : [];
+    flashcardState.cards = randomize ? shuffleFlashcards(loadedCards) : loadedCards;
+    if (randomize) {
+      // Each entry into a subject deck gets a fresh shuffled order.
+      flashcardState.currentIndex = 0;
+    } else if (previouslyDisplayedId != null) {
       const preservedIndex = flashcardState.cards.findIndex(card => String(card.id) === String(previouslyDisplayedId));
       if (preservedIndex >= 0) flashcardState.currentIndex = preservedIndex;
     }
-    flashcardState.currentIndex = Math.max(0, Math.min(flashcardState.currentIndex, flashcardState.cards.length - 1));
+    flashcardState.currentIndex = Math.max(0, Math.min(flashcardState.currentIndex, Math.max(0, flashcardState.cards.length - 1)));
     renderFlashcards();
     if (flashcardState.isAdmin) refreshAdminPendingCount();
   }
@@ -1033,7 +1072,10 @@
       <div class="flashcard-flip-area" role="button" tabindex="0" aria-label="Flashcard. Activate to reveal the answer.">
         <div class="flashcard-inner">
           <div class="flashcard-face flashcard-front">
-            <div class="flashcard-face-text"></div>
+            <div class="flashcard-front-content">
+              <div class="flashcard-face-text flashcard-front-question"></div>
+              <div class="flashcard-front-choices" hidden></div>
+            </div>
             <span class="flashcard-tap-hint">Tap to reveal the answer ↻</span>
           </div>
           <div class="flashcard-face flashcard-back">
@@ -1055,11 +1097,35 @@
           <span class="flashcard-author" title="Card contributor">${esc(formatFlashcardHandle(cardData.creator_username))}</span>
         </div>
       </div>`;
-    card.querySelector('.flashcard-front .flashcard-face-text').textContent = cardData.front;
+    card.querySelector('.flashcard-front-question').textContent = cardData.front;
+    const frontChoices = Array.isArray(cardData.front_choices)
+      ? cardData.front_choices.map(choice => String(choice || '').trim())
+      : [];
+    const choicesContainer = card.querySelector('.flashcard-front-choices');
+    if (frontChoices.length === 4 && frontChoices.every(Boolean)) {
+      choicesContainer.hidden = false;
+      choicesContainer.classList.add('has-choices');
+      frontChoices.forEach((choiceText, index) => {
+        const choiceRow = document.createElement('div');
+        choiceRow.className = 'flashcard-front-choice';
+        const letter = document.createElement('span');
+        letter.className = 'flashcard-front-choice-letter';
+        letter.textContent = `${String.fromCharCode(65 + index)}.`;
+        const text = document.createElement('span');
+        text.textContent = choiceText;
+        choiceRow.append(letter, text);
+        choicesContainer.appendChild(choiceRow);
+      });
+    }
 
     const legacyParts = splitLegacyFlashcardBack(cardData.back);
-    const answerText = String(cardData.answer || legacyParts.answer || '').trim();
-    const explanationText = String(cardData.explanation || legacyParts.explanation || '').trim();
+    const hasStructuredAnswer = String(cardData.answer || '').trim().length > 0;
+    const answerText = hasStructuredAnswer ? String(cardData.answer).trim() : legacyParts.answer;
+    // Do not infer an explanation from legacy back content when the structured
+    // answer field exists: an optional explanation must stay blank when omitted.
+    const explanationText = hasStructuredAnswer
+      ? String(cardData.explanation || '').trim()
+      : legacyParts.explanation;
     const sourceText = String(cardData.source || '').trim();
     card.querySelector('.flashcard-answer-text').textContent = answerText;
     card.querySelector('.flashcard-explanation-text').textContent = explanationText;
@@ -1107,6 +1173,10 @@
     $('flashcard-form-subject').textContent = FLASHCARD_SUBJECTS[flashcardState.subject].name;
     const legacyParts = splitLegacyFlashcardBack(cardData?.back || '');
     $('flashcard-front').value = cardData?.front || '';
+    const existingChoices = Array.isArray(cardData?.front_choices) ? cardData.front_choices : [];
+    ['a', 'b', 'c', 'd'].forEach((letter, index) => {
+      $(`flashcard-choice-${letter}`).value = existingChoices[index] || '';
+    });
     $('flashcard-answer').value = cardData?.answer || legacyParts.answer || '';
     $('flashcard-explanation').value = cardData?.explanation || legacyParts.explanation || '';
     $('flashcard-source').value = cardData?.source || '';
@@ -1122,7 +1192,12 @@
     const answer = $('flashcard-answer').value.trim();
     const explanation = $('flashcard-explanation').value.trim();
     const source = $('flashcard-source').value.trim();
-    if (!front || !answer) { showFlashcardStatus('The front prompt and answer are required. The rationale/explanation and source are optional.', 'error'); return; }
+    const choiceValues = ['a', 'b', 'c', 'd'].map(letter => $(`flashcard-choice-${letter}`).value.trim());
+    const hasAnyChoice = choiceValues.some(Boolean);
+    const hasAllChoices = choiceValues.every(Boolean);
+    if (!front || !answer) { showFlashcardStatus('The front question and back answer are required. Choices, explanation, and source are optional.', 'error'); return; }
+    if (hasAnyChoice && !hasAllChoices) { showFlashcardStatus('Please complete all four choices (A–D), or leave all four blank.', 'error'); return; }
+    const frontChoices = hasAllChoices ? choiceValues : null;
     const saveButton = $('flashcard-save-btn');
     saveButton.disabled = true;
     saveButton.textContent = 'Saving…';
@@ -1131,12 +1206,12 @@
       let result;
       if (flashcardState.editingCard) {
         result = await window.supabaseClient.from('spcmockboard_flashcards')
-          .update({ front, answer, explanation: explanation || null, source: source || null })
+          .update({ front, front_choices: frontChoices, answer, explanation: explanation || null, source: source || null })
           .eq('id', flashcardState.editingCard.id)
           .eq('created_by', flashcardState.user.id);
       } else {
         result = await window.supabaseClient.from('spcmockboard_flashcards')
-          .insert({ subject: flashcardState.subject, front, answer, explanation: explanation || null, source: source || null });
+          .insert({ subject: flashcardState.subject, front, front_choices: frontChoices, answer, explanation: explanation || null, source: source || null });
       }
       if (result.error) throw result.error;
       closeFlashcardModal('flashcard-form-modal');
